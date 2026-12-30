@@ -37,4 +37,5 @@
     <string name="gate_how">Como é</string>
     <string name="gate_why_not">Por que não</string>
     <string name="gate_tip">Dica</string>
+    <string name="service_description">Detecta qual app você abriu para mostrar o quiz de kana antes dele. Só lê o nome do app; nada sai do aparelho.</string>
 </resources>
