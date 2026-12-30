@@ -8,11 +8,15 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.jcmonteiro.kanagate.R
+import dev.jcmonteiro.kanagate.content.Lang
 import dev.jcmonteiro.kanagate.gate.GateRuntime
 import dev.jcmonteiro.kanagate.gate.GateSession
+import dev.jcmonteiro.kanagate.quiz.Texts
 import dev.jcmonteiro.kanagate.service.GateService
 import java.util.Locale
 
@@ -23,10 +27,13 @@ class GateActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         GateRuntime.init(this)
         val pkg = intent.getStringExtra(EXTRA_PACKAGE)
         if (pkg == null) { finish(); return }
 
+        val lang = Lang.of(Locale(getString(R.string.content_lang)))
+        val appLabel = runCatching { packageManager.getApplicationInfo(pkg, 0).loadLabel(packageManager).toString() }.getOrNull()
         session = GateSession(
             GateRuntime.engine, GateRuntime.settingsStore.load(), GateRuntime.progressStore, GateRuntime.clock,
             onPassed = { GateRuntime.policy.onPassed(pkg); finish() },
@@ -36,6 +43,7 @@ class GateActivity : ComponentActivity() {
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 finish()
             },
+            texts = Texts.of(lang),
         )
         session.begin()
 
@@ -54,7 +62,7 @@ class GateActivity : ComponentActivity() {
                 speak = { text -> engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kanagate") }
             }
         }
-        setContent { GateApp(session, speak) }
+        setContent { GateApp(session, lang, appLabel, speak) }
     }
 
     override fun onResume() {

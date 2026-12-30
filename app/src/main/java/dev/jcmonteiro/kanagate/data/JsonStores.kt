@@ -22,7 +22,7 @@ class JsonSettingsStore(private val kv: KeyValueStore) : SettingsStore {
                 val a = o.getJSONArray("apps")
                 (0 until a.length()).map { a.getString(it) }.toSet()
             },
-            graceMinutes = safe(d.graceMinutes) { o.getInt("graceMinutes").also { require(it >= 0) } },
+            graceSeconds = safe(d.graceSeconds) { o.getInt("graceSeconds").also { require(it >= 0) } },
             scriptMode = safe(d.scriptMode) { ScriptMode.valueOf(o.getString("scriptMode")) },
             skipEnabled = safe(d.skipEnabled) { o.getBoolean("skipEnabled") },
             skipDailyLimit = safe(d.skipDailyLimit) { o.getInt("skipDailyLimit").also { require(it >= 0) } },
@@ -34,7 +34,7 @@ class JsonSettingsStore(private val kv: KeyValueStore) : SettingsStore {
         val o = JSONObject()
             .put(K_SCHEMA, SCHEMA)
             .put("apps", JSONArray(settings.apps.toList()))
-            .put("graceMinutes", settings.graceMinutes)
+            .put("graceSeconds", settings.graceSeconds)
             .put("scriptMode", settings.scriptMode.name)
             .put("skipEnabled", settings.skipEnabled)
             .put("skipDailyLimit", settings.skipDailyLimit)

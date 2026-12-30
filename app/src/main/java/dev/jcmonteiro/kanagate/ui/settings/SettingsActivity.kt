@@ -3,82 +3,82 @@ package dev.jcmonteiro.kanagate.ui.settings
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as AndroidSettings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import kotlin.math.roundToInt
 import dev.jcmonteiro.kanagate.R
 import dev.jcmonteiro.kanagate.data.JsonProgressStore
 import dev.jcmonteiro.kanagate.data.JsonSettingsStore
 import dev.jcmonteiro.kanagate.data.ScriptMode
+import dev.jcmonteiro.kanagate.data.Settings
 import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
 import dev.jcmonteiro.kanagate.gate.Essentials
+import dev.jcmonteiro.kanagate.ui.theme.BannerCard
+import dev.jcmonteiro.kanagate.ui.theme.KanaGateTheme
+import dev.jcmonteiro.kanagate.ui.theme.LargeTitle
+import dev.jcmonteiro.kanagate.ui.theme.SectionHeader
+import dev.jcmonteiro.kanagate.ui.theme.SettingRow
+import dev.jcmonteiro.kanagate.ui.theme.SwitchRow
 
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val kv = SharedPreferencesKeyValueStore(this)
         val settingsStore = JsonSettingsStore(kv)
         val progressStore = JsonProgressStore(kv)
         setContent {
-            val dark = isSystemInDarkTheme()
-            val colors = when {
-                Build.VERSION.SDK_INT >= 31 ->
-                    if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-                dark -> darkColorScheme()
-                else -> lightColorScheme()
-            }
-            MaterialTheme(colorScheme = colors) {
-                Surface(Modifier.fillMaxSize()) {
+            KanaGateTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     SettingsScreen(settingsStore, progressStore)
                 }
             }
@@ -103,6 +103,7 @@ private fun loadLaunchable(context: Context): List<AppInfo> {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsScreen(
     settingsStore: JsonSettingsStore,
@@ -110,7 +111,7 @@ private fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var settings by remember { mutableStateOf(settingsStore.load()) }
-    fun update(new: dev.jcmonteiro.kanagate.data.Settings) {
+    fun update(new: Settings) {
         settings = new
         settingsStore.save(new)
     }
@@ -128,111 +129,100 @@ private fun SettingsScreen(
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs) }
     }
+    val openAccessibility = { context.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS)) }
 
     var showPicker by remember { mutableStateOf(false) }
 
     Column(
         Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .navigationBarsPadding()
+            .padding(bottom = 24.dp),
     ) {
-        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
+        LargeTitle(stringResource(R.string.settings_title))
 
-        Card(
-            Modifier
-                .fillMaxWidth()
-                .clickable {
-                    context.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS))
-                },
-        ) {
-            Column(Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(if (serviceOn) R.string.service_on else R.string.service_off),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(stringResource(R.string.service_hint), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-
-        Card(Modifier.fillMaxWidth().clickable { showPicker = true }) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.apps_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (settings.apps.isEmpty()) stringResource(R.string.apps_none)
-                    else stringResource(R.string.apps_count, settings.apps.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-
-        Column {
-            Text(
-                stringResource(R.string.grace_title, settings.graceMinutes),
-                style = MaterialTheme.typography.titleMedium,
+        if (serviceOn) {
+            SettingRow(
+                stringResource(R.string.service_on),
+                subtitle = stringResource(R.string.service_hint),
+                onClick = openAccessibility,
             )
-            Text(stringResource(R.string.grace_hint), style = MaterialTheme.typography.bodyMedium)
-            Slider(
-                value = settings.graceMinutes.toFloat(),
-                onValueChange = { update(settings.copy(graceMinutes = it.toInt())) },
-                valueRange = 0f..60f,
+        } else {
+            BannerCard(
+                stringResource(R.string.service_banner_title),
+                stringResource(R.string.service_banner_body),
+                onClick = openAccessibility,
             )
         }
 
-        Column {
+        SectionHeader(stringResource(R.string.section_apps))
+        SettingRow(
+            stringResource(R.string.apps_title),
+            subtitle = if (settings.apps.isEmpty()) stringResource(R.string.apps_none)
+            else stringResource(R.string.apps_count, settings.apps.size),
+            onClick = { showPicker = true },
+        )
+
+        SectionHeader(stringResource(R.string.section_quiz))
+        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
             Text(stringResource(R.string.script_title), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ScriptMode.values().forEach { mode ->
-                    FilterChip(
+            Spacer(Modifier.height(8.dp))
+            val modes = ScriptMode.values()
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                modes.forEachIndexed { i, mode ->
+                    SegmentedButton(
                         selected = settings.scriptMode == mode,
                         onClick = { update(settings.copy(scriptMode = mode)) },
-                        label = {
-                            Text(
-                                stringResource(
-                                    when (mode) {
-                                        ScriptMode.HIRAGANA -> R.string.script_hiragana
-                                        ScriptMode.KATAKANA -> R.string.script_katakana
-                                        ScriptMode.MIX -> R.string.script_mix
-                                    },
-                                ),
-                            )
-                        },
-                    )
+                        shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                    ) {
+                        Text(
+                            stringResource(
+                                when (mode) {
+                                    ScriptMode.HIRAGANA -> R.string.script_hiragana
+                                    ScriptMode.KATAKANA -> R.string.script_katakana
+                                    ScriptMode.MIX -> R.string.script_mix
+                                },
+                            ),
+                        )
+                    }
                 }
             }
         }
-
-        SwitchRow(stringResource(R.string.skip_title), settings.skipEnabled) {
-            update(settings.copy(skipEnabled = it))
-        }
-        if (settings.skipEnabled) {
-            Column {
-                Text(
-                    stringResource(
-                        R.string.skip_limit_title,
-                        if (settings.skipDailyLimit == 0) stringResource(R.string.skip_limit_none)
-                        else settings.skipDailyLimit.toString(),
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Slider(
-                    value = settings.skipDailyLimit.toFloat(),
-                    onValueChange = { update(settings.copy(skipDailyLimit = it.toInt())) },
-                    valueRange = 0f..20f,
-                    steps = 19,
-                )
-            }
-        }
-
+        SliderRow(
+            title = stringResource(R.string.grace_title, formatGrace(settings.graceSeconds)),
+            subtitle = stringResource(R.string.grace_hint),
+            value = nearestGraceIndex(settings.graceSeconds).toFloat(),
+            range = 0f..(GRACE_CHOICES.size - 1).toFloat(),
+            steps = GRACE_CHOICES.size - 2,
+            onChange = { update(settings.copy(graceSeconds = GRACE_CHOICES[it.roundToInt().coerceIn(0, GRACE_CHOICES.size - 1)])) },
+        )
         SwitchRow(stringResource(R.string.new_word_title), settings.newWordFirst) {
             update(settings.copy(newWordFirst = it))
         }
 
-        Text(
-            stringResource(R.string.stats_line, stats.mastered, stats.seenWords),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        SectionHeader(stringResource(R.string.section_skip))
+        SwitchRow(stringResource(R.string.skip_title), settings.skipEnabled) {
+            update(settings.copy(skipEnabled = it))
+        }
+        if (settings.skipEnabled) {
+            SliderRow(
+                title = stringResource(
+                    R.string.skip_limit_title,
+                    if (settings.skipDailyLimit == 0) stringResource(R.string.skip_limit_none)
+                    else settings.skipDailyLimit.toString(),
+                ),
+                subtitle = null,
+                value = settings.skipDailyLimit.toFloat(),
+                range = 0f..20f,
+                steps = 19,
+                onChange = { update(settings.copy(skipDailyLimit = it.toInt())) },
+            )
+        }
+
+        SectionHeader(stringResource(R.string.section_progress))
+        SettingRow(stringResource(R.string.stats_line, stats.mastered, stats.seenWords))
     }
 
     if (showPicker) {
@@ -250,11 +240,29 @@ private fun SettingsScreen(
     }
 }
 
+/** Opções da carência, em segundos: voltar ao app depois disso mostra o quiz de novo. */
+private val GRACE_CHOICES = listOf(0, 5, 10, 15, 30, 60, 120, 300, 600)
+
+private fun nearestGraceIndex(seconds: Int): Int =
+    GRACE_CHOICES.indices.minByOrNull { kotlin.math.abs(GRACE_CHOICES[it] - seconds) } ?: 1
+
+private fun formatGrace(seconds: Int): String = if (seconds < 60) "$seconds s" else "${seconds / 60} min"
+
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Switch(checked = checked, onCheckedChange = onChange)
+private fun SliderRow(
+    title: String,
+    subtitle: String?,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onChange: (Float) -> Unit,
+) {
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        if (subtitle != null) {
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(value = value, onValueChange = onChange, valueRange = range, steps = steps)
     }
 }
 

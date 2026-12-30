@@ -4,7 +4,7 @@ enum class ScriptMode { HIRAGANA, KATAKANA, MIX }
 
 data class Settings(
     val apps: Set<String> = emptySet(),
-    val graceMinutes: Int = 5,
+    val graceSeconds: Int = 5,
     val scriptMode: ScriptMode = ScriptMode.MIX,
     val skipEnabled: Boolean = true,
     val skipDailyLimit: Int = 0,

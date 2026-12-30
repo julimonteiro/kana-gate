@@ -23,9 +23,9 @@ class GatePolicyTest {
     private val policy = GatePolicy(ignored, neverGate, clock)
     private val a = "com.a"
     private val b = "com.b"
-    private val settings = Settings(apps = setOf(a, b), graceMinutes = 5)
+    private val settings = Settings(apps = setOf(a, b), graceSeconds = 5)
 
-    private fun min(m: Long) = clock.advance(Duration.ofMinutes(m))
+    private fun sec(s: Long) = clock.advance(Duration.ofSeconds(s))
 
     @Test
     fun emptyAppListNeverGates() {
@@ -42,7 +42,7 @@ class GatePolicyTest {
         policy.onForeground(a, settings)
         policy.onPassed(a)
         assertEquals(Decision.ALLOW, policy.onForeground(a, settings))
-        min(60)
+        sec(60)
         assertEquals(Decision.ALLOW, policy.onForeground(a, settings))
     }
 
@@ -50,7 +50,7 @@ class GatePolicyTest {
     fun returnWithinGraceAllowed() {
         policy.onForeground(a, settings); policy.onPassed(a)
         policy.onForeground("com.launcher", settings)
-        min(4)
+        sec(4)
         assertEquals(Decision.ALLOW, policy.onForeground(a, settings))
     }
 
@@ -58,7 +58,7 @@ class GatePolicyTest {
     fun returnAfterGraceGates() {
         policy.onForeground(a, settings); policy.onPassed(a)
         policy.onForeground("com.launcher", settings)
-        min(6)
+        sec(6)
         assertEquals(Decision.GATE, policy.onForeground(a, settings))
     }
 
@@ -66,7 +66,7 @@ class GatePolicyTest {
     fun homeCountsAsLeaving() {
         policy.onForeground(a, settings); policy.onPassed(a)
         assertEquals(Decision.ALLOW, policy.onForeground("com.launcher", settings))
-        min(6)
+        sec(6)
         assertEquals(Decision.GATE, policy.onForeground(a, settings))
     }
 
@@ -75,7 +75,7 @@ class GatePolicyTest {
         policy.onForeground(a, settings); policy.onPassed(a)
         assertEquals(Decision.GATE, policy.onForeground(b, settings))
         policy.onPassed(b)
-        min(6)
+        sec(6)
         assertEquals(Decision.GATE, policy.onForeground(a, settings))
     }
 
@@ -88,7 +88,7 @@ class GatePolicyTest {
     @Test
     fun systemUiAndImeEventsAreIgnored() {
         policy.onForeground(a, settings); policy.onPassed(a)
-        min(10)
+        sec(10)
         assertEquals(Decision.IGNORE, policy.onForeground("com.android.systemui", settings))
         assertEquals(Decision.IGNORE, policy.onForeground("com.keyboard", settings))
         assertEquals(Decision.ALLOW, policy.onForeground(a, settings))
@@ -107,5 +107,25 @@ class GatePolicyTest {
         assertEquals(Decision.IGNORE, policy.onForeground(a, settings))
         policy.onGateDismissed(a)
         assertEquals(Decision.GATE, policy.onForeground(a, settings))
+    }
+
+    @Test
+    fun zeroGraceAlwaysGatesOnReturn() {
+        val strict = Settings(apps = setOf(a, b), graceSeconds = 0)
+        policy.onForeground(a, strict); policy.onPassed(a)
+        policy.onForeground(b, strict)
+        assertEquals(Decision.GATE, policy.onForeground(a, strict))
+    }
+
+    @Test
+    fun fiveSecondsIsTheDefaultGrace() {
+        val defaults = Settings(apps = setOf(a, b))
+        policy.onForeground(a, defaults); policy.onPassed(a)
+        policy.onForeground(b, defaults)
+        sec(5)
+        assertEquals(Decision.ALLOW, policy.onForeground(a, defaults))
+        policy.onForeground(b, defaults)
+        sec(6)
+        assertEquals(Decision.GATE, policy.onForeground(a, defaults))
     }
 }

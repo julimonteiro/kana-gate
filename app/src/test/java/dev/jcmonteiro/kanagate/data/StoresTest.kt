@@ -8,7 +8,7 @@ class StoresTest {
     fun settingsRoundTrip() {
         val kv = MapKeyValueStore()
         val s = Settings(
-            apps = setOf("com.a", "com.b"), graceMinutes = 12, scriptMode = ScriptMode.KATAKANA,
+            apps = setOf("com.a", "com.b"), graceSeconds = 12, scriptMode = ScriptMode.KATAKANA,
             skipEnabled = false, skipDailyLimit = 3, newWordFirst = false,
         )
         JsonSettingsStore(kv).save(s)
@@ -61,9 +61,9 @@ class StoresTest {
     @Test
     fun garbageSettingsFieldKeepsOtherFields() {
         val kv = MapKeyValueStore()
-        kv.put("settings", """{"schema":1,"graceMinutes":"x","scriptMode":"NOPE","skipDailyLimit":4}""")
+        kv.put("settings", """{"schema":1,"graceSeconds":"x","scriptMode":"NOPE","skipDailyLimit":4}""")
         val s = JsonSettingsStore(kv).load()
-        assertEquals(5, s.graceMinutes)
+        assertEquals(5, s.graceSeconds)
         assertEquals(ScriptMode.MIX, s.scriptMode)
         assertEquals(4, s.skipDailyLimit)
         kv.put("settings", "][")
@@ -74,9 +74,9 @@ class StoresTest {
     fun futureSchemaStillLoadsKnownKeys() {
         val kv = MapKeyValueStore()
         kv.put("schema", "99")
-        kv.put("settings", """{"schema":99,"graceMinutes":9,"extra":true}""")
+        kv.put("settings", """{"schema":99,"graceSeconds":9,"extra":true}""")
         kv.put("scores", """{"h:あ":4}""")
-        assertEquals(9, JsonSettingsStore(kv).load().graceMinutes)
+        assertEquals(9, JsonSettingsStore(kv).load().graceSeconds)
         assertEquals(4, JsonProgressStore(kv).score("h:あ"))
     }
 

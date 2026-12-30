@@ -31,8 +31,8 @@ class GatePolicy(
                 foreground = pkg
                 return Decision.ALLOW
             }
-            val grace = Duration.ofMinutes(settings.graceMinutes.toLong())
-            if (Duration.between(leftAt, clock.instant()) <= grace) {
+            val grace = Duration.ofSeconds(settings.graceSeconds.toLong())
+            if (!grace.isZero && Duration.between(leftAt, clock.instant()) <= grace) {
                 released[pkg] = null
                 foreground = pkg
                 return Decision.ALLOW

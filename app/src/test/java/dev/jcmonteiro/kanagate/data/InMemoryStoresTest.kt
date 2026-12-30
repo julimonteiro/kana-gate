@@ -9,7 +9,7 @@ class InMemoryStoresTest {
     fun defaultsMatchSpec() {
         val s = Settings()
         assertTrue(s.apps.isEmpty())
-        assertEquals(5, s.graceMinutes)
+        assertEquals(5, s.graceSeconds)
         assertEquals(ScriptMode.MIX, s.scriptMode)
         assertTrue(s.skipEnabled)
         assertEquals(0, s.skipDailyLimit)
