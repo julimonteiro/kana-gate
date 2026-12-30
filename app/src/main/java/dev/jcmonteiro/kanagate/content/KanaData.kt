@@ -5,7 +5,9 @@ enum class WordScript { HIRAGANA, KATAKANA, MIX }
 
 data class Kana(val char: String, val romaji: String, val script: Script)
 
-data class Word(val text: String, val romaji: String, val meaning: String) {
+data class Word(val text: String, val romaji: String, val meaningPt: String, val meaningEn: String) {
+    fun meaning(lang: Lang): String = if (lang == Lang.PT) meaningPt else meaningEn
+
     val script: WordScript
         get() {
             val hasKata = text.any { it in '\u30A1'..'\u30FA' }
@@ -44,6 +46,25 @@ object KanaData {
     val hiragana: List<Kana> = (base + dak).map { Kana(it.first, it.second, Script.HIRAGANA) }
     val katakana: List<Kana> = (base + dak).map { Kana(toKata(it.first), it.second, Script.KATAKANA) }
 
+    private val enMeanings = mapOf(
+        "さくら" to "cherry blossom", "ねこ" to "cat", "いぬ" to "dog", "やま" to "mountain",
+        "みず" to "water", "そら" to "sky", "はな" to "flower", "ともだち" to "friend",
+        "ありがとう" to "thank you", "おかね" to "money", "でんしゃ" to "train",
+        "しごと" to "work", "うみ" to "sea", "よる" to "night", "たまご" to "egg",
+        "ごはん" to "rice; meal", "くるま" to "car", "あめ" to "rain", "ほし" to "star",
+        "きもち" to "feeling",
+        "アイス" to "ice cream", "ナイフ" to "knife", "テニス" to "tennis", "ホテル" to "hotel",
+        "トマト" to "tomato", "カメラ" to "camera", "メモ" to "note", "アニメ" to "anime",
+        "ネクタイ" to "necktie", "サラダ" to "salad", "メロン" to "melon", "レモン" to "lemon",
+        "ミルク" to "milk", "マンガ" to "manga", "ハム" to "ham", "ペン" to "pen",
+        "パン" to "bread", "テレビ" to "television", "バス" to "bus", "ラジオ" to "radio",
+        "スマホ" to "smartphone", "パソコン" to "computer", "エアコン" to "air conditioner",
+        "オムライス" to "omelette rice", "コーヒー" to "coffee", "ゲーム" to "video game",
+        "ケーキ" to "cake", "タクシー" to "taxi", "ノート" to "notebook", "カレー" to "curry",
+        "チーズ" to "cheese", "ロボット" to "robot", "ドラム" to "drums", "ベース" to "bass",
+        "パンや" to "bakery",
+    )
+
     val words: List<Word> = listOf(
         "さくら,sakura,cerejeira", "ねこ,neko,gato", "いぬ,inu,cachorro", "やま,yama,montanha",
         "みず,mizu,água", "そら,sora,céu", "はな,hana,flor", "ともだち,tomodachi,amigo",
@@ -61,9 +82,9 @@ object KanaData {
         "ケーキ,keeki,bolo", "タクシー,takushii,táxi", "ノート,nooto,caderno", "カレー,karee,curry",
         "チーズ,chiizu,queijo", "ロボット,robotto,robô", "ドラム,doramu,bateria", "ベース,beesu,baixo",
         "パンや,panya,padaria",
-    ).map { val p = it.split(","); Word(p[0], p[1], p[2]) }
+    ).map { val p = it.split(","); Word(p[0], p[1], p[2], enMeanings.getValue(p[0])) }
 
-    private val tips = mapOf(
+    private val tipsPt = mapOf(
         "シ" to "Os dois tracinhos ficam quase deitados e o último traço sobe de baixo. Não confunde com ツ.",
         "ツ" to "Os dois tracinhos ficam em pé e o último traço desce de cima. Não confunde com シ.",
         "ソ" to "O traço longo desce de cima. Não confunde com ン.",
@@ -77,7 +98,22 @@ object KanaData {
         "ク" to "Não confunde com ケ e タ.",
     )
 
-    fun tip(char: String): String? = tips[char]
+    private val tipsEn = mapOf(
+        "シ" to "The two short strokes lie almost flat and the last stroke sweeps up from below. Don't mix it up with ツ.",
+        "ツ" to "The two short strokes stand upright and the last stroke sweeps down from the top. Don't mix it up with シ.",
+        "ソ" to "The long stroke comes down from the top. Don't mix it up with ン.",
+        "ン" to "The long stroke sweeps up from below. Don't mix it up with ソ.",
+        "カ" to "Same shape as the kanji 力, \"power\".",
+        "ニ" to "Same as the kanji 二, \"two\".",
+        "エ" to "Same as the kanji 工.",
+        "ハ" to "Almost the same as the kanji 八, \"eight\".",
+        "ロ" to "Almost the same as the kanji 口, \"mouth\".",
+        "ヲ" to "Almost only used as a particle, and even then it is rare.",
+        "ク" to "Don't mix it up with ケ and タ.",
+    )
+
+    fun tip(char: String, lang: Lang = Lang.EN): String? =
+        (if (lang == Lang.PT) tipsPt else tipsEn)[char]
 
     // Pares visualmente parecidos (hiragana; o katakana é derivado).
     private val visualHira = listOf(

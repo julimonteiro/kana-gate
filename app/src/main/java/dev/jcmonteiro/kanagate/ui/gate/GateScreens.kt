@@ -75,7 +75,7 @@ fun IntroCard(word: Word, speak: ((String) -> Unit)?, onStart: () -> Unit) {
         Text(word.romaji, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         Text(
-            stringResource(R.string.gate_meaning) + " " + word.meaning,
+            stringResource(R.string.gate_meaning) + " " + word.meaning(dev.jcmonteiro.kanagate.content.Lang.EN),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )

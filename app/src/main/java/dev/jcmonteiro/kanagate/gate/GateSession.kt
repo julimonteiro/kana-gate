@@ -7,6 +7,8 @@ import dev.jcmonteiro.kanagate.quiz.Explainer
 import dev.jcmonteiro.kanagate.quiz.Explanation
 import dev.jcmonteiro.kanagate.quiz.Question
 import dev.jcmonteiro.kanagate.quiz.QuizEngine
+import dev.jcmonteiro.kanagate.quiz.Texts
+import dev.jcmonteiro.kanagate.quiz.TextsEn
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,7 @@ class GateSession(
     private val onPassed: () -> Unit,
     private val onSkipped: () -> Unit,
     private val onDismissed: () -> Unit,
+    private val texts: Texts = TextsEn,
 ) {
     private val _state = MutableStateFlow<GateState>(GateState.Idle)
     val state: StateFlow<GateState> = _state
@@ -59,7 +62,7 @@ class GateSession(
             _state.value = GateState.Passed
             onPassed()
         } else {
-            val explanation = Explainer.explain(s.question, index)
+            val explanation = Explainer.explain(s.question, index, texts)
             _state.value = GateState.Wrong(explanation, engine.nextRound(settings).question)
         }
     }
