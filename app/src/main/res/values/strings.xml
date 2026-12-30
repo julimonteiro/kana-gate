@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kana Gate</string>
+    <string name="settings_title">Kana Gate</string>
+    <string name="service_on">Serviço de acessibilidade ligado</string>
+    <string name="service_off">Serviço de acessibilidade desligado</string>
+    <string name="service_hint">Toque para abrir as configurações de acessibilidade</string>
+    <string name="apps_title">Apps cobertos pelo quiz</string>
+    <string name="apps_none">Nenhum app escolhido</string>
+    <string name="apps_count">%1$d apps escolhidos</string>
+    <string name="apps_search">Buscar app</string>
+    <string name="close">Fechar</string>
+    <string name="grace_title">Carência: %1$d min</string>
+    <string name="grace_hint">Tempo para voltar ao app sem novo quiz</string>
+    <string name="script_title">Alfabeto</string>
+    <string name="script_hiragana">Hiragana</string>
+    <string name="script_katakana">Katakana</string>
+    <string name="script_mix">Os dois</string>
+    <string name="skip_title">Permitir Pular</string>
+    <string name="skip_limit_title">Limite diário de Pular: %1$s</string>
+    <string name="skip_limit_none">sem limite</string>
+    <string name="new_word_title">Palavra nova no primeiro quiz do dia</string>
+    <string name="stats_line">Kana dominados: %1$d · Palavras vistas: %2$d</string>
+</resources>
