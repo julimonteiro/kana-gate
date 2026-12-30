@@ -64,6 +64,8 @@ import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
 import dev.jcmonteiro.kanagate.gate.Essentials
 import dev.jcmonteiro.kanagate.ui.theme.BannerCard
 import dev.jcmonteiro.kanagate.ui.theme.KanaGateTheme
+import dev.jcmonteiro.kanagate.ui.theme.CardPosition
+import dev.jcmonteiro.kanagate.ui.theme.SettingCard
 import dev.jcmonteiro.kanagate.ui.theme.LargeTitle
 import dev.jcmonteiro.kanagate.ui.theme.SectionHeader
 import dev.jcmonteiro.kanagate.ui.theme.SettingRow
@@ -86,14 +88,10 @@ class SettingsActivity : ComponentActivity() {
     }
 }
 
-private fun isServiceEnabled(context: Context): Boolean {
-    val enabled = AndroidSettings.Secure.getString(
-        context.contentResolver, AndroidSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-    ) ?: return false
-    return enabled.split(':').any {
-        ComponentName.unflattenFromString(it)?.packageName == context.packageName
-    }
-}
+private fun isServiceEnabled(context: Context): Boolean = dev.jcmonteiro.kanagate.service.ServiceList.contains(
+    AndroidSettings.Secure.getString(context.contentResolver, AndroidSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+    context.packageName,
+)
 
 private fun loadLaunchable(context: Context): List<AppInfo> {
     val pm = context.packageManager
@@ -166,8 +164,8 @@ private fun SettingsScreen(
         )
 
         SectionHeader(stringResource(R.string.section_quiz))
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-            Text(stringResource(R.string.script_title), style = MaterialTheme.typography.titleMedium)
+        SettingCard(CardPosition.FIRST) { Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+            Text(stringResource(R.string.script_title), style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
             Spacer(Modifier.height(8.dp))
             val modes = ScriptMode.values()
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -189,7 +187,7 @@ private fun SettingsScreen(
                     }
                 }
             }
-        }
+        } }
         SliderRow(
             title = stringResource(R.string.grace_title, formatGrace(settings.graceSeconds)),
             subtitle = stringResource(R.string.grace_hint),
@@ -198,7 +196,7 @@ private fun SettingsScreen(
             steps = GRACE_CHOICES.size - 2,
             onChange = { update(settings.copy(graceSeconds = GRACE_CHOICES[it.roundToInt().coerceIn(0, GRACE_CHOICES.size - 1)])) },
         )
-        SwitchRow(stringResource(R.string.new_word_title), settings.newWordFirst) {
+        SwitchRow(stringResource(R.string.new_word_title), settings.newWordFirst, CardPosition.LAST) {
             update(settings.copy(newWordFirst = it))
         }
 
@@ -238,12 +236,14 @@ private fun SliderRow(
     steps: Int,
     onChange: (Float) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        if (subtitle != null) {
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SettingCard(CardPosition.MIDDLE) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Slider(value = value, onValueChange = onChange, valueRange = range, steps = steps)
         }
-        Slider(value = value, onValueChange = onChange, valueRange = range, steps = steps)
     }
 }
 

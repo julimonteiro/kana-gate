@@ -7,7 +7,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -23,7 +28,7 @@ import androidx.compose.ui.unit.dp
 fun LargeTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 24.dp),
     )
 }
@@ -32,34 +37,67 @@ fun LargeTitle(text: String) {
 @Composable
 fun SectionHeader(text: String) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        HorizontalDivider(
-            Modifier.weight(1f).padding(start = 12.dp),
-            color = MaterialTheme.colorScheme.outlineVariant,
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-/** Item de lista plano: título, subtítulo opcional e algo à direita. */
+/** Posição de um cartão num grupo: pontas bem arredondadas, miolo quase reto, como nas configurações do sistema. */
+enum class CardPosition { ONLY, FIRST, MIDDLE, LAST }
+
+private fun cardShape(position: CardPosition): RoundedCornerShape {
+    val big = CornerSize(28.dp)
+    val small = CornerSize(6.dp)
+    return when (position) {
+        CardPosition.ONLY -> RoundedCornerShape(big)
+        CardPosition.FIRST -> RoundedCornerShape(big, big, small, small)
+        CardPosition.MIDDLE -> RoundedCornerShape(small)
+        CardPosition.LAST -> RoundedCornerShape(small, small, big, big)
+    }
+}
+
+/** Cartão de grupo: fundo em "surface container", 2dp de espaço entre os vizinhos. */
+@Composable
+fun SettingCard(position: CardPosition = CardPosition.ONLY, content: @Composable () -> Unit) {
+    val gap: Dp = 2.dp
+    Surface(
+        shape = cardShape(position),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = 16.dp, end = 16.dp,
+                top = if (position == CardPosition.FIRST || position == CardPosition.ONLY) 4.dp else gap / 2,
+                bottom = if (position == CardPosition.LAST || position == CardPosition.ONLY) 4.dp else gap / 2,
+            ),
+        content = content,
+    )
+}
+
+/** Item de lista dentro de um cartão: título, subtítulo opcional e algo à direita. */
 @Composable
 fun SettingRow(
     title: String,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
+    position: CardPosition = CardPosition.ONLY,
     trailing: (@Composable () -> Unit)? = null,
-) {
+) = SettingCard(position) {
     Row(
         Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -72,8 +110,21 @@ fun SettingRow(
 }
 
 @Composable
-fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    SettingRow(title, onClick = { onChange(!checked) }, trailing = { Switch(checked = checked, onCheckedChange = onChange) })
+fun SwitchRow(title: String, checked: Boolean, position: CardPosition = CardPosition.ONLY, onChange: (Boolean) -> Unit) {
+    SettingRow(
+        title,
+        onClick = { onChange(!checked) },
+        position = position,
+        trailing = {
+            Switch(
+                checked = checked,
+                onCheckedChange = onChange,
+                thumbContent = if (checked) {
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(2.dp)) }
+                } else null,
+            )
+        },
+    )
 }
 
 /** Aviso em cartão arredondado, no estilo "Finish setting up your device". */
@@ -82,7 +133,7 @@ fun BannerCard(title: String, body: String, onClick: () -> Unit) {
     val on = MaterialTheme.colorScheme.onSecondaryContainer
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {

@@ -63,6 +63,8 @@ import dev.jcmonteiro.kanagate.progress.Level
 import dev.jcmonteiro.kanagate.progress.ProgressTables
 import dev.jcmonteiro.kanagate.ui.settings.SettingsActivity
 import dev.jcmonteiro.kanagate.ui.theme.BannerCard
+import dev.jcmonteiro.kanagate.ui.theme.CardPosition
+import dev.jcmonteiro.kanagate.ui.theme.SettingCard
 import dev.jcmonteiro.kanagate.ui.theme.KanaGateTheme
 import dev.jcmonteiro.kanagate.ui.theme.SectionHeader
 
@@ -109,7 +111,7 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 40.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
             Text(
                 stringResource(R.string.home_title),
-                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onSettings) {
@@ -125,7 +127,7 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
             )
         }
 
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+        SettingCard(CardPosition.ONLY) { Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Text(
                 stringResource(R.string.home_mastered, overview.mastered, overview.total),
                 style = MaterialTheme.typography.titleLarge,
@@ -134,10 +136,10 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
             ScriptBar(stringResource(R.string.script_hiragana), overview.hiraganaMastered, overview.perScriptTotal)
             Spacer(Modifier.height(8.dp))
             ScriptBar(stringResource(R.string.script_katakana), overview.katakanaMastered, overview.perScriptTotal)
-        }
+        } }
 
         SectionHeader(stringResource(R.string.home_chart))
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+        SettingCard(CardPosition.ONLY) { Column(Modifier.padding(horizontal = 12.dp, vertical = 16.dp)) {
             val scripts = listOf(Script.HIRAGANA, Script.KATAKANA)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 scripts.forEachIndexed { i, s ->
@@ -166,7 +168,7 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Legend()
-        }
+        } }
     }
 }
 
@@ -198,7 +200,7 @@ private fun levelColors(level: Level): Pair<Color, Color> = with(MaterialTheme.c
 @Composable
 private fun KanaTile(cell: Cell) {
     val (bg, fg) = levelColors(cell.level)
-    Surface(shape = MaterialTheme.shapes.small, color = bg, modifier = Modifier.fillMaxWidth().aspectRatio(0.9f)) {
+    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = bg, modifier = Modifier.fillMaxWidth().aspectRatio(0.9f)) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(cell.kana.char, color = fg, fontSize = 24.sp, fontWeight = FontWeight.Medium)
             Text(cell.kana.romaji, color = fg.copy(alpha = 0.75f), fontSize = 11.sp)
@@ -222,8 +224,7 @@ private fun Legend() {
     }
 }
 
-private fun isServiceEnabled(context: Context): Boolean {
-    val enabled = AndroidSettings.Secure.getString(context.contentResolver, AndroidSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-    val me = ComponentName(context, dev.jcmonteiro.kanagate.service.GateService::class.java).flattenToString()
-    return enabled.split(':').any { it.equals(me, ignoreCase = true) }
-}
+private fun isServiceEnabled(context: Context): Boolean = dev.jcmonteiro.kanagate.service.ServiceList.contains(
+    AndroidSettings.Secure.getString(context.contentResolver, AndroidSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+    context.packageName,
+)
