@@ -46,4 +46,11 @@
     <string name="gate_why_not">Por que não</string>
     <string name="gate_tip">Dica</string>
     <string name="content_lang" translatable="false">pt</string>
+    <string name="home_title">Kana</string>
+    <string name="home_mastered">%1$d de %2$d kana dominados</string>
+    <string name="home_chart">Quadro</string>
+    <string name="level_new">Novo</string>
+    <string name="level_learning">Aprendendo</string>
+    <string name="level_good">Bom</string>
+    <string name="level_mastered">Dominado</string>
 </resources>

@@ -46,4 +46,11 @@
     <string name="gate_why_not">Why not</string>
     <string name="gate_tip">Tip</string>
     <string name="content_lang" translatable="false">en</string>
+    <string name="home_title">Kana</string>
+    <string name="home_mastered">%1$d of %2$d kana mastered</string>
+    <string name="home_chart">Chart</string>
+    <string name="level_new">New</string>
+    <string name="level_learning">Learning</string>
+    <string name="level_good">Good</string>
+    <string name="level_mastered">Mastered</string>
 </resources>
