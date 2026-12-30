@@ -8,11 +8,12 @@ class InMemoryStoresTest {
     @Test
     fun defaultsMatchSpec() {
         val s = Settings()
-        assertTrue(s.apps.isEmpty())
+        assertEquals(Settings.EMERGENCY_DEFAULTS, s.skipApps)
+        assertTrue("com.whatsapp" in s.skipApps)
+        assertTrue("com.google.android.apps.messaging" in s.skipApps)
+        assertTrue("com.ubercab" in s.skipApps)
         assertEquals(5, s.graceSeconds)
         assertEquals(ScriptMode.MIX, s.scriptMode)
-        assertTrue(s.skipEnabled)
-        assertEquals(0, s.skipDailyLimit)
         assertTrue(s.newWordFirst)
     }
 

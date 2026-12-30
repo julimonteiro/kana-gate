@@ -20,7 +20,7 @@ class GatePolicy(
     @Synchronized
     fun onForeground(pkg: String, settings: Settings): Decision {
         if (pkg in ignored) return Decision.IGNORE
-        if (pkg in neverGate || pkg !in settings.apps) {
+        if (pkg in neverGate) {
             leave()
             return Decision.ALLOW
         }

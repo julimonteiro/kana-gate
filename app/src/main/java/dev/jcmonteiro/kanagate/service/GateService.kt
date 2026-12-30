@@ -36,8 +36,9 @@ class GateService : AccessibilityService() {
             val pkg = event.packageName?.toString() ?: return
             GateRuntime.init(this)
             val settings = GateRuntime.settingsStore.load()
-            if (settings.apps.isEmpty()) return
-            if (GateRuntime.policy.onForeground(pkg, settings) == Decision.GATE) {
+            val decision = GateRuntime.policy.onForeground(pkg, settings)
+            Log.d(TAG, "pkg=$pkg decisao=$decision")
+            if (decision == Decision.GATE) {
                 Log.i(TAG, "evento pkg=$pkg t=${SystemClock.elapsedRealtime()}")
                 startActivity(
                     Intent(this, GateActivity::class.java)

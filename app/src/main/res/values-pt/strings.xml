@@ -8,13 +8,12 @@
     <string name="service_banner_title">Ligue o serviço de acessibilidade</string>
     <string name="service_banner_body">Sem ele, o Kana Gate não vê qual app você abriu.</string>
     <string name="service_description">Detecta qual app você abriu para mostrar um quiz de kana antes dele. Só lê o nome do app; nada sai do aparelho.</string>
-    <string name="section_apps">Apps</string>
+    <string name="section_apps">Apps de emergência</string>
     <string name="section_quiz">Quiz</string>
-    <string name="section_skip">Pular</string>
     <string name="section_progress">Progresso</string>
-    <string name="apps_title">Apps cobertos pelo quiz</string>
-    <string name="apps_none">Nenhum app escolhido</string>
-    <string name="apps_count">%1$d apps escolhidos</string>
+    <string name="apps_title">Apps com Skip</string>
+    <string name="apps_none">Nenhum app: todo quiz precisa ser respondido</string>
+    <string name="apps_count">%1$d apps podem pular o quiz</string>
     <string name="apps_search">Buscar app</string>
     <string name="close">Fechar</string>
     <string name="grace_title">Carência: %1$s</string>
@@ -23,9 +22,6 @@
     <string name="script_hiragana">Hiragana</string>
     <string name="script_katakana">Katakana</string>
     <string name="script_mix">Os dois</string>
-    <string name="skip_title">Permitir Pular</string>
-    <string name="skip_limit_title">Limite diário de Pular: %1$s</string>
-    <string name="skip_limit_none">sem limite</string>
     <string name="new_word_title">Palavra nova no primeiro quiz do dia</string>
     <string name="stats_line">Kana dominados: %1$d · Palavras vistas: %2$d</string>
     <string name="gate_before_open">Antes de abrir</string>
@@ -53,4 +49,5 @@
     <string name="level_learning">Aprendendo</string>
     <string name="level_good">Bom</string>
     <string name="level_mastered">Dominado</string>
+    <string name="apps_hint">O quiz aparece em todo app. Só estes têm o botão Pular, sem limite.</string>
 </resources>

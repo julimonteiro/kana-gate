@@ -20,18 +20,19 @@ class GateSessionTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-29T15:00:00Z"), ZoneId.of("America/Sao_Paulo"))
     private val noIntro = Settings(newWordFirst = false)
 
-    private class Rig(settings: Settings, val progress: ProgressStore, clock: Clock, seed: Int = 1) {
+    private class Rig(settings: Settings, val progress: ProgressStore, clock: Clock, seed: Int = 1, skippable: Boolean = false) {
         val events = mutableListOf<String>()
         val session = GateSession(
             QuizEngine(progress, clock, Random(seed)), settings, progress, clock,
             onPassed = { events += "passed" },
             onSkipped = { events += "skipped" },
             onDismissed = { events += "dismissed" },
+            skippable = skippable,
         )
     }
 
-    private fun rig(settings: Settings = noIntro, progress: ProgressStore = InMemoryProgressStore()) =
-        Rig(settings, progress, clock)
+    private fun rig(settings: Settings = noIntro, progress: ProgressStore = InMemoryProgressStore(), skippable: Boolean = false) =
+        Rig(settings, progress, clock, skippable = skippable)
 
     private fun GateSession.asking() = (state.value as GateState.Asking).question
 
@@ -80,8 +81,8 @@ class GateSessionTest {
     }
 
     @Test
-    fun skipAllowedByDefaultAndDoesNotChangeScores() {
-        val r = rig()
+    fun skippableAppCanSkipWithoutChangingScores() {
+        val r = rig(skippable = true)
         assertTrue(r.session.canSkip)
         r.session.begin()
         val itemId = r.session.asking().itemId
@@ -92,28 +93,23 @@ class GateSessionTest {
     }
 
     @Test
-    fun skipBlockedWhenDisabled() {
-        val r = rig(Settings(newWordFirst = false, skipEnabled = false))
+    fun skipHasNoDailyLimitForSkippableApps() {
+        val progress = InMemoryProgressStore()
+        repeat(10) {
+            val r = rig(progress = progress, skippable = true)
+            r.session.begin(); r.session.skip()
+            assertEquals(listOf("skipped"), r.events)
+        }
+    }
+
+    @Test
+    fun appOutsideTheListCannotSkip() {
+        val r = rig()
         assertFalse(r.session.canSkip)
         r.session.begin()
         r.session.skip()
         assertTrue(r.events.isEmpty())
         assertTrue(r.session.state.value is GateState.Asking)
-    }
-
-    @Test
-    fun skipDailyLimitStopsSkipping() {
-        val progress = InMemoryProgressStore()
-        val settings = Settings(newWordFirst = false, skipDailyLimit = 2)
-        repeat(2) {
-            val r = rig(settings, progress)
-            r.session.begin(); r.session.skip()
-            assertEquals(listOf("skipped"), r.events)
-        }
-        val third = rig(settings, progress)
-        assertFalse(third.session.canSkip)
-        third.session.begin(); third.session.skip()
-        assertTrue(third.events.isEmpty())
     }
 
     @Test

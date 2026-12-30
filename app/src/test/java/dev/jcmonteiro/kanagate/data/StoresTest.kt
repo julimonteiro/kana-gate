@@ -1,6 +1,7 @@
 package dev.jcmonteiro.kanagate.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class StoresTest {
@@ -8,8 +9,8 @@ class StoresTest {
     fun settingsRoundTrip() {
         val kv = MapKeyValueStore()
         val s = Settings(
-            apps = setOf("com.a", "com.b"), graceSeconds = 12, scriptMode = ScriptMode.KATAKANA,
-            skipEnabled = false, skipDailyLimit = 3, newWordFirst = false,
+            skipApps = setOf("com.a", "com.b"), graceSeconds = 12, scriptMode = ScriptMode.KATAKANA,
+            newWordFirst = false,
         )
         JsonSettingsStore(kv).save(s)
         assertEquals(s, JsonSettingsStore(kv).load())
@@ -61,11 +62,11 @@ class StoresTest {
     @Test
     fun garbageSettingsFieldKeepsOtherFields() {
         val kv = MapKeyValueStore()
-        kv.put("settings", """{"schema":1,"graceSeconds":"x","scriptMode":"NOPE","skipDailyLimit":4}""")
+        kv.put("settings", """{"schema":1,"graceSeconds":"x","scriptMode":"NOPE","newWordFirst":false}""")
         val s = JsonSettingsStore(kv).load()
         assertEquals(5, s.graceSeconds)
         assertEquals(ScriptMode.MIX, s.scriptMode)
-        assertEquals(4, s.skipDailyLimit)
+        assertFalse(s.newWordFirst)
         kv.put("settings", "][")
         assertEquals(Settings(), JsonSettingsStore(kv).load())
     }

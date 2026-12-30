@@ -23,17 +23,17 @@ class GatePolicyTest {
     private val policy = GatePolicy(ignored, neverGate, clock)
     private val a = "com.a"
     private val b = "com.b"
-    private val settings = Settings(apps = setOf(a, b), graceSeconds = 5)
+    private val settings = Settings(graceSeconds = 5)
 
     private fun sec(s: Long) = clock.advance(Duration.ofSeconds(s))
 
     @Test
-    fun emptyAppListNeverGates() {
-        assertEquals(Decision.ALLOW, policy.onForeground(a, Settings()))
+    fun anyAppGatesWithNoListConfigured() {
+        assertEquals(Decision.GATE, policy.onForeground("com.never.listed", Settings()))
     }
 
     @Test
-    fun listedAppGatesOnFirstOpen() {
+    fun appGatesOnFirstOpen() {
         assertEquals(Decision.GATE, policy.onForeground(a, settings))
     }
 
@@ -81,7 +81,7 @@ class GatePolicyTest {
 
     @Test
     fun neverGatePackageInListIsAllowed() {
-        val s = Settings(apps = setOf("com.android.settings", a))
+        val s = Settings()
         assertEquals(Decision.ALLOW, policy.onForeground("com.android.settings", s))
     }
 
@@ -111,7 +111,7 @@ class GatePolicyTest {
 
     @Test
     fun zeroGraceAlwaysGatesOnReturn() {
-        val strict = Settings(apps = setOf(a, b), graceSeconds = 0)
+        val strict = Settings(graceSeconds = 0)
         policy.onForeground(a, strict); policy.onPassed(a)
         policy.onForeground(b, strict)
         assertEquals(Decision.GATE, policy.onForeground(a, strict))
@@ -119,7 +119,7 @@ class GatePolicyTest {
 
     @Test
     fun fiveSecondsIsTheDefaultGrace() {
-        val defaults = Settings(apps = setOf(a, b))
+        val defaults = Settings()
         policy.onForeground(a, defaults); policy.onPassed(a)
         policy.onForeground(b, defaults)
         sec(5)

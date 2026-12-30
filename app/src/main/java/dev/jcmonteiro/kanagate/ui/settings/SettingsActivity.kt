@@ -160,8 +160,8 @@ private fun SettingsScreen(
         SectionHeader(stringResource(R.string.section_apps))
         SettingRow(
             stringResource(R.string.apps_title),
-            subtitle = if (settings.apps.isEmpty()) stringResource(R.string.apps_none)
-            else stringResource(R.string.apps_count, settings.apps.size),
+            subtitle = (if (settings.skipApps.isEmpty()) stringResource(R.string.apps_none)
+            else stringResource(R.string.apps_count, settings.skipApps.size)) + "\n" + stringResource(R.string.apps_hint),
             onClick = { showPicker = true },
         )
 
@@ -202,36 +202,17 @@ private fun SettingsScreen(
             update(settings.copy(newWordFirst = it))
         }
 
-        SectionHeader(stringResource(R.string.section_skip))
-        SwitchRow(stringResource(R.string.skip_title), settings.skipEnabled) {
-            update(settings.copy(skipEnabled = it))
-        }
-        if (settings.skipEnabled) {
-            SliderRow(
-                title = stringResource(
-                    R.string.skip_limit_title,
-                    if (settings.skipDailyLimit == 0) stringResource(R.string.skip_limit_none)
-                    else settings.skipDailyLimit.toString(),
-                ),
-                subtitle = null,
-                value = settings.skipDailyLimit.toFloat(),
-                range = 0f..20f,
-                steps = 19,
-                onChange = { update(settings.copy(skipDailyLimit = it.toInt())) },
-            )
-        }
-
         SectionHeader(stringResource(R.string.section_progress))
         SettingRow(stringResource(R.string.stats_line, stats.mastered, stats.seenWords))
     }
 
     if (showPicker) {
         AppPickerDialog(
-            selected = settings.apps,
+            selected = settings.skipApps,
             onToggle = { pkg ->
                 update(
                     settings.copy(
-                        apps = if (pkg in settings.apps) settings.apps - pkg else settings.apps + pkg,
+                        skipApps = if (pkg in settings.skipApps) settings.skipApps - pkg else settings.skipApps + pkg,
                     ),
                 )
             },

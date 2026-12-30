@@ -18,14 +18,12 @@ class JsonSettingsStore(private val kv: KeyValueStore) : SettingsStore {
         val d = Settings()
         val o = safe<JSONObject?>(null) { kv.get(K_SETTINGS)?.let { JSONObject(it) } } ?: return d
         return Settings(
-            apps = safe(d.apps) {
-                val a = o.getJSONArray("apps")
+            skipApps = safe(d.skipApps) {
+                val a = o.getJSONArray("skipApps")
                 (0 until a.length()).map { a.getString(it) }.toSet()
             },
             graceSeconds = safe(d.graceSeconds) { o.getInt("graceSeconds").also { require(it >= 0) } },
             scriptMode = safe(d.scriptMode) { ScriptMode.valueOf(o.getString("scriptMode")) },
-            skipEnabled = safe(d.skipEnabled) { o.getBoolean("skipEnabled") },
-            skipDailyLimit = safe(d.skipDailyLimit) { o.getInt("skipDailyLimit").also { require(it >= 0) } },
             newWordFirst = safe(d.newWordFirst) { o.getBoolean("newWordFirst") },
         )
     }
@@ -33,11 +31,9 @@ class JsonSettingsStore(private val kv: KeyValueStore) : SettingsStore {
     override fun save(settings: Settings) {
         val o = JSONObject()
             .put(K_SCHEMA, SCHEMA)
-            .put("apps", JSONArray(settings.apps.toList()))
+            .put("skipApps", JSONArray(settings.skipApps.toList()))
             .put("graceSeconds", settings.graceSeconds)
             .put("scriptMode", settings.scriptMode.name)
-            .put("skipEnabled", settings.skipEnabled)
-            .put("skipDailyLimit", settings.skipDailyLimit)
             .put("newWordFirst", settings.newWordFirst)
         kv.put(K_SETTINGS, o.toString())
         kv.put(K_SCHEMA, SCHEMA.toString())

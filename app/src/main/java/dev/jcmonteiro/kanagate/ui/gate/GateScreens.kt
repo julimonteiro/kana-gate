@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,9 +26,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import android.content.res.Configuration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,7 +94,7 @@ fun IntroCard(word: Word, lang: Lang, speak: ((String) -> Unit)?, onStart: () ->
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
         BigCard(MaterialTheme.colorScheme.surfaceContainer, Modifier.weight(1f)) {
             Column(
-                Modifier.fillMaxSize().padding(24.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -129,35 +132,51 @@ fun QuestionCard(question: Question, onPick: (Int) -> Unit) {
         QuestionKind.HIRA_TO_KATA -> R.string.gate_q_hira_to_kata
         QuestionKind.WORD_READING -> R.string.gate_q_word_reading
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
-        BigCard(MaterialTheme.colorScheme.surfaceContainer, Modifier.weight(1f)) {
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val prompt: @Composable (Modifier) -> Unit = { modifier ->
+        BigCard(MaterialTheme.colorScheme.surfaceContainer, modifier) {
             Column(
                 Modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(stringResource(label), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(if (landscape) 4.dp else 16.dp))
                 Text(
                     question.prompt,
-                    fontSize = if (question.prompt.length <= 2) 112.sp else 60.sp,
+                    fontSize = if (question.prompt.length <= 2) (if (landscape) 72.sp else 112.sp) else (if (landscape) 40.sp else 60.sp),
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
+    }
+    val options: @Composable (Modifier, Dp) -> Unit = { modifier, tileHeight ->
         val indexed = question.options.withIndex().toList()
-        if (question.options.all { it.length <= 6 }) {
-            indexed.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { (i, text) -> OptionTile(text, 88.dp, Modifier.weight(1f)) { onPick(i) } }
+        Column(modifier) {
+            if (question.options.all { it.length <= 6 }) {
+                indexed.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { (i, text) -> OptionTile(text, tileHeight, Modifier.weight(1f)) { onPick(i) } }
+                    }
+                }
+            } else {
+                indexed.forEach { (i, text) ->
+                    OptionTile(text, minOf(tileHeight, 64.dp), Modifier.fillMaxWidth().padding(bottom = 12.dp)) { onPick(i) }
                 }
             }
-        } else {
-            indexed.forEach { (i, text) ->
-                OptionTile(text, 64.dp, Modifier.fillMaxWidth().padding(bottom = 12.dp)) { onPick(i) }
-            }
+        }
+    }
+    if (landscape) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            prompt(Modifier.weight(1f).fillMaxSize())
+            options(Modifier.weight(1f).verticalScroll(rememberScrollState()), 64.dp)
+        }
+    } else {
+        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
+            prompt(Modifier.weight(1f))
+            Spacer(Modifier.height(16.dp))
+            options(Modifier, 88.dp)
         }
     }
 }

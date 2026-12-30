@@ -32,6 +32,8 @@ class GateSession(
     private val onSkipped: () -> Unit,
     private val onDismissed: () -> Unit,
     private val texts: Texts = TextsEn,
+    /** Só apps da lista de emergência podem pular o quiz, sem limite. */
+    private val skippable: Boolean = false,
 ) {
     private val _state = MutableStateFlow<GateState>(GateState.Idle)
     val state: StateFlow<GateState> = _state
@@ -39,9 +41,7 @@ class GateSession(
 
     private fun today() = LocalDate.now(clock).toString()
 
-    val canSkip: Boolean
-        get() = settings.skipEnabled &&
-            (settings.skipDailyLimit == 0 || progress.skipsOn(today()) < settings.skipDailyLimit)
+    val canSkip: Boolean get() = skippable
 
     fun begin() {
         if (_state.value != GateState.Idle) return
@@ -75,7 +75,6 @@ class GateSession(
     fun skip() {
         if (finished || _state.value == GateState.Idle || !canSkip) return
         finished = true
-        progress.addSkip(today())
         _state.value = GateState.Passed
         onSkipped()
     }

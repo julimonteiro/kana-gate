@@ -44,6 +44,7 @@ class GateActivity : ComponentActivity() {
                 finish()
             },
             texts = Texts.of(lang),
+            skippable = pkg in GateRuntime.settingsStore.load().skipApps,
         )
         session.begin()
 
