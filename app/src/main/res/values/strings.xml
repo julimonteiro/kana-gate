@@ -21,4 +21,20 @@
     <string name="skip_limit_none">sem limite</string>
     <string name="new_word_title">Palavra nova no primeiro quiz do dia</string>
     <string name="stats_line">Kana dominados: %1$d · Palavras vistas: %2$d</string>
+    <string name="gate_before_open">Antes de abrir</string>
+    <string name="gate_skip">Pular</string>
+    <string name="gate_start">Começar</string>
+    <string name="gate_listen">Ouvir</string>
+    <string name="gate_next_quiz">Outro quiz</string>
+    <string name="gate_word_of_day">Palavra nova do dia</string>
+    <string name="gate_meaning">Significa</string>
+    <string name="gate_q_kana_to_romaji">Como se lê?</string>
+    <string name="gate_q_romaji_to_kana">Qual é o kana?</string>
+    <string name="gate_q_hira_to_kata">Qual é o katakana?</string>
+    <string name="gate_q_word_reading">Como se lê a palavra?</string>
+    <string name="gate_wrong_title">Não foi dessa vez</string>
+    <string name="gate_right">Certo</string>
+    <string name="gate_how">Como é</string>
+    <string name="gate_why_not">Por que não</string>
+    <string name="gate_tip">Dica</string>
 </resources>
