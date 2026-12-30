@@ -1,7 +1,10 @@
 package dev.jcmonteiro.kanagate.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -12,6 +15,18 @@ import dev.jcmonteiro.kanagate.ui.gate.GateActivity
 class GateService : AccessibilityService() {
     override fun onServiceConnected() {
         try { GateRuntime.init(this) } catch (e: Exception) { Log.e(TAG, "init falhou, apps abrem normalmente", e) }
+        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+    }
+
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            runCatching { GateRuntime.policy.onScreenOff() }
+        }
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(screenOff) }
+        super.onDestroy()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -32,6 +47,8 @@ class GateService : AccessibilityService() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "falha aberta", e)
+            // Um quiz que não abriu não pode deixar o app preso como "gate aberto".
+            runCatching { GateRuntime.policy.onGateDismissed(event?.packageName?.toString().orEmpty()) }
         }
     }
 

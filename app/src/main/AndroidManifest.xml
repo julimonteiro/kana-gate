@@ -37,6 +37,7 @@
             android:name=".ui.gate.GateActivity"
             android:exported="false"
             android:launchMode="singleInstance"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|locale|layoutDirection|fontScale"
             android:taskAffinity=""
             android:excludeFromRecents="true" />
         <service

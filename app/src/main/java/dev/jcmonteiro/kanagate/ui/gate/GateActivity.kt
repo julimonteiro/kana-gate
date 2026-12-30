@@ -73,7 +73,7 @@ class GateActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // Home, recentes ou tela apagada: o quiz não fica pendurado nem libera o app.
-        if (!isFinishing && ::session.isInitialized) session.dismiss()
+        if (!isFinishing && !isChangingConfigurations && ::session.isInitialized) session.dismiss()
     }
 
     override fun onDestroy() {

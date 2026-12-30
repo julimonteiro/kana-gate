@@ -53,8 +53,13 @@ class GatePolicy(
 
     @Synchronized
     fun onGateDismissed(pkg: String) {
-        if (gateOpenFor == pkg) gateOpenFor = null
+        // Qualquer quiz encerrado libera a trava: um gate de outro app nunca pode ficar preso.
+        gateOpenFor = null
     }
+
+    /** Tela apagada conta como sair do app: ao voltar, vale a carência. */
+    @Synchronized
+    fun onScreenOff() = leave()
 
     private fun leave() {
         val fg = foreground ?: return

@@ -128,4 +128,28 @@ class GatePolicyTest {
         sec(6)
         assertEquals(Decision.GATE, policy.onForeground(a, defaults))
     }
+
+    @Test
+    fun dismissalOfOneGateNeverLeavesAnotherAppStuckIgnored() {
+        assertEquals(Decision.GATE, policy.onForeground(a, settings))
+        assertEquals(Decision.GATE, policy.onForeground(b, settings))
+        policy.onGateDismissed(a)
+        assertEquals(Decision.GATE, policy.onForeground(b, settings))
+    }
+
+    @Test
+    fun screenOffCountsAsLeavingTheApp() {
+        policy.onForeground(a, settings); policy.onPassed(a)
+        policy.onScreenOff()
+        sec(10)
+        assertEquals(Decision.GATE, policy.onForeground(a, settings))
+    }
+
+    @Test
+    fun screenOffWithinGraceStillAllows() {
+        policy.onForeground(a, settings); policy.onPassed(a)
+        policy.onScreenOff()
+        sec(3)
+        assertEquals(Decision.ALLOW, policy.onForeground(a, settings))
+    }
 }
