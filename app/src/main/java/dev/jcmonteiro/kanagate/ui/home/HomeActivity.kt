@@ -11,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -55,29 +58,42 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.jcmonteiro.kanagate.R
+import dev.jcmonteiro.kanagate.content.Kana
+import dev.jcmonteiro.kanagate.content.KanaData
 import dev.jcmonteiro.kanagate.content.Script
 import dev.jcmonteiro.kanagate.data.JsonProgressStore
+import dev.jcmonteiro.kanagate.data.JsonSettingsStore
+import dev.jcmonteiro.kanagate.data.SettingsStore
 import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
+import dev.jcmonteiro.kanagate.learn.LearnRepository
+import dev.jcmonteiro.kanagate.learn.Mastery
+import dev.jcmonteiro.kanagate.learn.SessionType
 import dev.jcmonteiro.kanagate.progress.Cell
 import dev.jcmonteiro.kanagate.progress.Level
 import dev.jcmonteiro.kanagate.progress.ProgressTables
+import dev.jcmonteiro.kanagate.ui.learn.LearnActivity
+import dev.jcmonteiro.kanagate.ui.learn.learnRepository
 import dev.jcmonteiro.kanagate.ui.settings.SettingsActivity
 import dev.jcmonteiro.kanagate.ui.theme.BannerCard
 import dev.jcmonteiro.kanagate.ui.theme.CardPosition
 import dev.jcmonteiro.kanagate.ui.theme.SettingCard
+import dev.jcmonteiro.kanagate.ui.theme.SettingRow
 import dev.jcmonteiro.kanagate.ui.theme.KanaGateTheme
 import dev.jcmonteiro.kanagate.ui.theme.SectionHeader
 
-/** Tela inicial: o quadro de kana com o progresso de cada letra. A engrenagem abre as configurações. */
+/** Tela inicial: o que estudar agora e o quadro de kana com o domínio de cada letra. A engrenagem abre as configurações. */
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val progress = JsonProgressStore(SharedPreferencesKeyValueStore(this))
+        val kv = SharedPreferencesKeyValueStore(this)
+        val progress = JsonProgressStore(kv)
+        val settings = JsonSettingsStore(kv)
+        val course = learnRepository(this)
         setContent {
             KanaGateTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    HomeScreen(progress) { startActivity(Intent(this, SettingsActivity::class.java)) }
+                    HomeScreen(progress, settings, course) { startActivity(Intent(this, SettingsActivity::class.java)) }
                 }
             }
         }
@@ -86,7 +102,7 @@ class HomeActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
+private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, course: LearnRepository, onSettings: () -> Unit) {
     val context = LocalContext.current
     var version by remember { mutableStateOf(0) }
     var serviceOn by remember { mutableStateOf(isServiceEnabled(context)) }
@@ -102,8 +118,13 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
         onDispose { lifecycle.removeObserver(obs) }
     }
     var script by remember { mutableStateOf(Script.HIRAGANA) }
-    val overview = remember(version) { ProgressTables.overview(progress) }
+    val overview = remember(version) { course.overview(settings.load().scriptMode) }
     val table = remember(version, script) { ProgressTables.build(script, progress) }
+    val study = { type: SessionType -> context.startActivity(LearnActivity.intent(context, type)) }
+    val start = { type: SessionType ->
+        course.setOnboarded()
+        study(type)
+    }
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp),
@@ -127,15 +148,21 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
             )
         }
 
+        if (overview.onboarded) {
+            StudyCard(overview, onStudy = { study(SessionType.COURSE) }, onFree = { study(SessionType.FREE) })
+        } else {
+            WelcomeCard(overview.hasLegacy, onZero = { start(SessionType.COURSE) }, onPlacement = { start(SessionType.PLACEMENT) })
+        }
+
         SettingCard(CardPosition.ONLY) { Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Text(
-                stringResource(R.string.home_mastered, overview.mastered, overview.total),
+                stringResource(R.string.home_mastered, overview.mastered, overview.perScript * 2),
                 style = MaterialTheme.typography.titleLarge,
             )
             Spacer(Modifier.height(12.dp))
-            ScriptBar(stringResource(R.string.script_hiragana), overview.hiraganaMastered, overview.perScriptTotal)
+            ScriptBar(stringResource(R.string.script_hiragana), overview.hiraganaMastered, overview.perScript)
             Spacer(Modifier.height(8.dp))
-            ScriptBar(stringResource(R.string.script_katakana), overview.katakanaMastered, overview.perScriptTotal)
+            ScriptBar(stringResource(R.string.script_katakana), overview.katakanaMastered, overview.perScript)
         } }
 
         SectionHeader(stringResource(R.string.home_chart))
@@ -162,20 +189,42 @@ private fun HomeScreen(progress: JsonProgressStore, onSettings: () -> Unit) {
                     )
                     Spacer(Modifier.width(4.dp))
                     row.cells.forEach { cell ->
-                        Box(Modifier.weight(1f).padding(horizontal = 3.dp)) { if (cell != null) KanaTile(cell) else Spacer(Modifier.aspectRatio(0.9f)) }
+                        Box(Modifier.weight(1f).padding(horizontal = 3.dp)) { if (cell != null) KanaTile(cell, levelOf(cell, overview.mastery)) else Spacer(Modifier.aspectRatio(0.9f)) }
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
             Legend()
         } }
+
+        // O nivelamento só avalia kana ainda novos.
+        if (overview.onboarded && allIds.any { (overview.mastery[it] ?: Mastery.NEW) == Mastery.NEW }) {
+            Spacer(Modifier.height(16.dp))
+            SettingRow(
+                stringResource(R.string.home_placement),
+                subtitle = stringResource(R.string.welcome_placement_hint),
+                onClick = { study(SessionType.PLACEMENT) },
+            )
+        }
     }
+}
+
+private fun idOf(kana: Kana): String = (if (kana.script == Script.HIRAGANA) "h:" else "k:") + kana.char
+
+private val allIds: List<String> = (KanaData.hiragana + KanaData.katakana).map(::idOf)
+
+/** O quadro mostra a caixa do curso, não a pontuação do quiz de abertura. */
+private fun levelOf(cell: Cell, mastery: Map<String, Mastery>): Level = when (mastery[idOf(cell.kana)] ?: Mastery.NEW) {
+    Mastery.NEW -> Level.NEW
+    Mastery.LEARNING -> Level.LEARNING
+    Mastery.GOOD -> Level.GOOD
+    Mastery.MASTERED -> Level.MASTERED
 }
 
 @Composable
 private fun ScriptBar(label: String, value: Int, total: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(88.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(min = 88.dp).padding(end = 8.dp))
         LinearProgressIndicator(
             progress = { if (total == 0) 0f else value.toFloat() / total },
             modifier = Modifier.weight(1f).height(8.dp),
@@ -198,8 +247,8 @@ private fun levelColors(level: Level): Pair<Color, Color> = with(MaterialTheme.c
 }
 
 @Composable
-private fun KanaTile(cell: Cell) {
-    val (bg, fg) = levelColors(cell.level)
+private fun KanaTile(cell: Cell, level: Level) {
+    val (bg, fg) = levelColors(level)
     Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = bg, modifier = Modifier.fillMaxWidth().aspectRatio(0.9f)) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(cell.kana.char, color = fg, fontSize = 24.sp, fontWeight = FontWeight.Medium)
@@ -208,13 +257,14 @@ private fun KanaTile(cell: Cell) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Legend() {
     val items = listOf(
         Level.NEW to R.string.level_new, Level.LEARNING to R.string.level_learning,
         Level.GOOD to R.string.level_good, Level.MASTERED to R.string.level_mastered,
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         items.forEach { (level, label) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = MaterialTheme.shapes.extraSmall, color = levelColors(level).first, modifier = Modifier.size(14.dp)) {}

@@ -62,6 +62,8 @@ import dev.jcmonteiro.kanagate.data.ScriptMode
 import dev.jcmonteiro.kanagate.data.Settings
 import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
 import dev.jcmonteiro.kanagate.gate.Essentials
+import dev.jcmonteiro.kanagate.learn.LearnRepository
+import dev.jcmonteiro.kanagate.ui.learn.learnRepository
 import dev.jcmonteiro.kanagate.ui.theme.BannerCard
 import dev.jcmonteiro.kanagate.ui.theme.KanaGateTheme
 import dev.jcmonteiro.kanagate.ui.theme.CardPosition
@@ -78,10 +80,11 @@ class SettingsActivity : ComponentActivity() {
         val kv = SharedPreferencesKeyValueStore(this)
         val settingsStore = JsonSettingsStore(kv)
         val progressStore = JsonProgressStore(kv)
+        val course = learnRepository(this)
         setContent {
             KanaGateTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    SettingsScreen(settingsStore, progressStore)
+                    SettingsScreen(settingsStore, progressStore, course)
                 }
             }
         }
@@ -106,6 +109,7 @@ private fun loadLaunchable(context: Context): List<AppInfo> {
 private fun SettingsScreen(
     settingsStore: JsonSettingsStore,
     progressStore: JsonProgressStore,
+    course: LearnRepository,
 ) {
     val context = LocalContext.current
     var settings by remember { mutableStateOf(settingsStore.load()) }
@@ -115,13 +119,15 @@ private fun SettingsScreen(
     }
 
     var serviceOn by remember { mutableStateOf(isServiceEnabled(context)) }
-    var stats by remember { mutableStateOf(progressStore.stats()) }
+    var seenWords by remember { mutableStateOf(progressStore.stats().seenWords) }
+    var mastered by remember { mutableStateOf(course.overview(settings.scriptMode).mastered) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_RESUME) {
                 serviceOn = isServiceEnabled(context)
-                stats = progressStore.stats()
+                seenWords = progressStore.stats().seenWords
+                mastered = course.overview(settings.scriptMode).mastered
             }
         }
         lifecycle.addObserver(obs)
@@ -201,7 +207,7 @@ private fun SettingsScreen(
         }
 
         SectionHeader(stringResource(R.string.section_progress))
-        SettingRow(stringResource(R.string.stats_line, stats.mastered, stats.seenWords))
+        SettingRow(stringResource(R.string.stats_line, mastered, seenWords))
     }
 
     if (showPicker) {
