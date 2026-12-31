@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -145,7 +146,16 @@ private fun SettingsScreen(
             .navigationBarsPadding()
             .padding(bottom = 24.dp),
     ) {
-        LargeTitle(stringResource(R.string.settings_title))
+        androidx.compose.material3.IconButton(
+            onClick = { (context as? android.app.Activity)?.finish() },
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+        ) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+            )
+        }
+        LargeTitle(stringResource(R.string.settings_title), top = 8.dp)
 
         if (serviceOn) {
             SettingRow(
@@ -165,7 +175,7 @@ private fun SettingsScreen(
         SettingRow(
             stringResource(R.string.apps_title),
             subtitle = (if (settings.skipApps.isEmpty()) stringResource(R.string.apps_none)
-            else stringResource(R.string.apps_count, settings.skipApps.size)) + "\n" + stringResource(R.string.apps_hint),
+            else androidx.compose.ui.res.pluralStringResource(R.plurals.apps_count, settings.skipApps.size, settings.skipApps.size)) + "\n" + stringResource(R.string.apps_hint),
             onClick = { showPicker = true },
         )
 

@@ -13,7 +13,10 @@
     <string name="section_progress">Progress</string>
     <string name="apps_title">Apps with Skip</string>
     <string name="apps_none">No apps: every quiz must be answered</string>
-    <string name="apps_count">%1$d apps can skip the quiz</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d app can skip the quiz</item>
+        <item quantity="other">%1$d apps can skip the quiz</item>
+    </plurals>
     <string name="apps_search">Search apps</string>
     <string name="close">Close</string>
     <string name="grace_title">Grace period: %1$s</string>
@@ -103,4 +106,5 @@
         <item quantity="one">%1$d new</item>
         <item quantity="other">%1$d new</item>
     </plurals>
+    <string name="back">Back</string>
 </resources>

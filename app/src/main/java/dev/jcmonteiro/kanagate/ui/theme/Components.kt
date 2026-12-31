@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.MaterialTheme
@@ -25,11 +26,11 @@ import androidx.compose.ui.unit.dp
 
 /** Título grande e em negrito, como nas telas do sistema. */
 @Composable
-fun LargeTitle(text: String) {
+fun LargeTitle(text: String, top: Dp = 56.dp) {
     Text(
         text,
         style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 24.dp),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = top, bottom = 24.dp),
     )
 }
 
@@ -121,7 +122,9 @@ fun SwitchRow(title: String, checked: Boolean, position: CardPosition = CardPosi
                 onCheckedChange = onChange,
                 thumbContent = if (checked) {
                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(2.dp)) }
-                } else null,
+                } else {
+                    { Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.padding(2.dp)) }
+                },
             )
         },
     )

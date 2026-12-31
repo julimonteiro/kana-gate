@@ -11,9 +11,12 @@
     <string name="section_apps">Apps de emergência</string>
     <string name="section_quiz">Quiz</string>
     <string name="section_progress">Progresso</string>
-    <string name="apps_title">Apps com Skip</string>
+    <string name="apps_title">Apps com Pular</string>
     <string name="apps_none">Nenhum app: todo quiz precisa ser respondido</string>
-    <string name="apps_count">%1$d apps podem pular o quiz</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d app pode pular o quiz</item>
+        <item quantity="other">%1$d apps podem pular o quiz</item>
+    </plurals>
     <string name="apps_search">Buscar app</string>
     <string name="close">Fechar</string>
     <string name="grace_title">Carência: %1$s</string>
@@ -103,4 +106,5 @@
         <item quantity="one">%1$d novo</item>
         <item quantity="other">%1$d novos</item>
     </plurals>
+    <string name="back">Voltar</string>
 </resources>
