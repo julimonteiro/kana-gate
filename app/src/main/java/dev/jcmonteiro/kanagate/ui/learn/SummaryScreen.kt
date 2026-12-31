@@ -26,8 +26,9 @@ import dev.jcmonteiro.kanagate.ui.theme.SettingRow
 /** Fim da sessão: acertos de primeira, o que mudou e quando voltar. */
 @Composable
 fun SummaryScreen(summary: StudySummary, onAgain: () -> Unit, onClose: () -> Unit) {
+    // Espaço que não quebra: a letra e o som ficam sempre na mesma linha.
     val rows = buildList {
-        fun kana(title: Int, list: List<Kana>) { if (list.isNotEmpty()) add(title to list.joinToString(" · ") { "${it.char} ${it.romaji}" }) }
+        fun kana(title: Int, list: List<Kana>) { if (list.isNotEmpty()) add(title to list.joinToString(" · ") { "${it.char}\u00A0${it.romaji}" }) }
         kana(R.string.summary_promoted, summary.promoted)
         kana(R.string.summary_introduced, summary.introduced)
         kana(R.string.summary_coming_back, summary.comingBack)
