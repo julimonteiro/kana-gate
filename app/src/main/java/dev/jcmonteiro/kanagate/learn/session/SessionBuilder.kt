@@ -13,7 +13,7 @@ import kotlin.random.Random
 /** Alvo de perguntas (seção 4 do design); o teto é [LearnConfig.maxQuestions]. */
 private const val TARGET = 20
 private const val FREE_TYPED = 8
-private const val CONTRAST_SIZE = 4
+internal const val CONTRAST_SIZE = 4
 
 class SessionBuilder(private val config: LearnConfig, private val random: Random) {
     /** Vazia quando não há o que estudar. O nivelamento monta a própria fila em [PlacementSession]. */
