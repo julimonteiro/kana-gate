@@ -171,9 +171,8 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
 
         val kumon = KumonRuntime.progress(context)
         val kumonOverview = remember(version) { kumon.overview() }
-        val kumonSeeded = remember(version) { kumon.seeded() }
         val kumonLang = if (stringResource(R.string.content_lang) == "pt") KumonLang.PT else KumonLang.EN
-        KumonCard(kumonOverview, kumonLang, kumonSeeded, onStudy = { context.startActivity(KumonActivity.intent(context)) })
+        KumonCard(kumonOverview, kumonLang, onStudy = { context.startActivity(KumonActivity.intent(context)) })
 
         if (overview.onboarded) {
             StudyCard(overview, preview, onStudy = { study(SessionType.COURSE) }, onFree = { study(SessionType.FREE) })

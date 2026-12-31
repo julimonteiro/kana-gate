@@ -142,7 +142,6 @@
     <string name="kumon_new">%1$d novas</string>
     <string name="kumon_done_today">Em dia por enquanto</string>
     <string name="kumon_study">Estudar palavras</string>
-    <string name="kumon_seeded">As palavras das suas folhas (até a 2A 65) serão marcadas como já vistas na primeira sessão e voltam para revisão amanhã.</string>
     <string name="kumon_all_seen">Você já viu todas as palavras do trilho.</string>
     <string name="kumon_teach_title">Palavra nova</string>
     <string name="kumon_q_find">Qual é esta palavra?</string>

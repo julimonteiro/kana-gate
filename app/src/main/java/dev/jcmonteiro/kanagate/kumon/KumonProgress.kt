@@ -27,7 +27,7 @@ class KumonProgress(
 ) {
     private val order: List<String> = deck.flatMap { u -> u.words.map { it.text } }
 
-    private class Data(val words: MutableMap<String, KumonWordState>, var seeded: Boolean)
+    private class Data(val words: MutableMap<String, KumonWordState>)
 
     private fun load(): Data = try {
         val o = JSONObject(kv.get(KEY) ?: "{}")
@@ -38,15 +38,15 @@ class KumonProgress(
                 m[k] = KumonWordState(a.getInt(0), a.getLong(1), a.getLong(2))
             }
         }
-        Data(m, o.optBoolean("seeded", false))
+        Data(m)
     } catch (e: Exception) {
-        Data(mutableMapOf(), false)
+        Data(mutableMapOf())
     }
 
     private fun save(d: Data) {
         val w = JSONObject()
         d.words.forEach { (k, v) -> w.put(k, JSONArray().put(v.box).put(v.dueAt).put(v.seenAt)) }
-        kv.put(KEY, JSONObject().put("seeded", d.seeded).put("w", w).toString())
+        kv.put(KEY, JSONObject().put("w", w).toString())
     }
 
     private fun dueAfter(box: Int): Long =
@@ -74,20 +74,6 @@ class KumonProgress(
         d.words[id] = KumonWordState(1, dueAfter(1), clock.millis())
         save(d)
     }
-
-    /** Uma vez só: o que ele já estudou nas folhas entra como "já visto" (caixa 2), não como dominado. */
-    fun seedKnown() {
-        val d = load()
-        if (d.seeded) return
-        val now = clock.millis()
-        deck.filter { it.fromKumon }.flatMap { it.words }.forEach {
-            d.words.putIfAbsent(it.text, KumonWordState(2, dueAfter(2), now))
-        }
-        d.seeded = true
-        save(d)
-    }
-
-    fun seeded(): Boolean = load().seeded
 
     fun record(id: String, ok: Boolean): KumonWordState {
         val d = load()

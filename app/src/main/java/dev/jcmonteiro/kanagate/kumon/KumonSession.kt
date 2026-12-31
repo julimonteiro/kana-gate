@@ -61,7 +61,6 @@ class KumonSession(
 
     fun begin() {
         if (_state.value != KumonState.Loading) return
-        progress.seedKnown()
         val states = progress.states()
         for (id in progress.due().take(MAX_DUE)) {
             val w = words[id] ?: continue

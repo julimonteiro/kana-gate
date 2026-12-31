@@ -28,17 +28,14 @@ class KumonSessionTest {
         if (q.kind == KumonKind.READ) answerTyped("zzz") else answerChoice(q.options.indexOfFirst { it != q.correct })
     }
 
-    // A primeira abertura marca as folhas já feitas como vistas; as palavras novas são as da próxima linha.
-    private val firstUpcoming = KumonDeck.units.first { !it.fromKumon }.words.first()
-
-    @Test fun firstOpeningTeachesTheUpcomingWordsNotTheOnesAlreadySeen() {
+    @Test fun firstOpeningTeachesTheFirstWordsOfTheDeckInOrder() {
         val s = session().also { it.begin() }
         val first = s.state() as KumonState.Teach
-        assertEquals(firstUpcoming.text, first.word.text)
+        assertEquals(deck.first().text, first.word.text)
         assertEquals(KumonSession.MAX_NEW, first.step.total)
         s.next()
         val q = s.asking().question
-        assertEquals(firstUpcoming.text, q.word.text)
+        assertEquals(deck.first().text, q.word.text)
         assertEquals(KumonKind.FIND, q.kind)
     }
 

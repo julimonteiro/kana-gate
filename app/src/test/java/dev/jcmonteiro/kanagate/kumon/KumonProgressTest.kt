@@ -33,15 +33,17 @@ class KumonProgressTest {
         assertFalse(first in p.fresh(50))
     }
 
-    @Test fun seedMarksSeenUnitsAsBoxTwoDueTomorrowOnlyOnce() {
-        p.seedKnown()
-        val seen = KumonDeck.units.filter { it.fromKumon }.flatMap { it.words }.map { it.text }
-        assertEquals(seen.toSet(), p.states().keys)
-        assertTrue(p.states().values.all { it.box == 2 && it.dueAt > clock.millis() })
-        p.record(first, false)
-        p.seedKnown()
-        assertEquals(1, p.states().getValue(first).box)
-        assertEquals(KumonDeck.units.first { !it.fromKumon }.words.first().text, p.fresh(1).single())
+    @Test fun aFreshInstallStartsEmptyAndNothingIsMarkedSeenOnItsOwn() {
+        assertTrue(p.states().isEmpty())
+        assertEquals(first, p.fresh(1).single())
+        assertEquals(0, p.overview().seen)
+    }
+
+    @Test fun progressSavedByAnOlderVersionStillLoads() {
+        kv.put("kumon", """{"seeded":true,"w":{"$first":[2,${clock.millis() + 86_400_000},${clock.millis()}]}}""")
+        val loaded = KumonProgress(kv, clock)
+        assertEquals(2, loaded.states().getValue(first).box)
+        assertEquals(KumonDeck.units.first().words[1].text, loaded.fresh(1).single())
     }
 
     @Test fun rightClimbsWrongDropsAndBigDropsTwoBoxes() {

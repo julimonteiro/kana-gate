@@ -142,7 +142,6 @@
     <string name="kumon_new">%1$d new</string>
     <string name="kumon_done_today">All caught up for now</string>
     <string name="kumon_study">Study words</string>
-    <string name="kumon_seeded">The words from your sheets (up to 2A 65) will be marked as already seen in the first session, and come back for review tomorrow.</string>
     <string name="kumon_all_seen">You have seen every word in the track.</string>
     <string name="kumon_teach_title">New word</string>
     <string name="kumon_q_find">Which word is this?</string>

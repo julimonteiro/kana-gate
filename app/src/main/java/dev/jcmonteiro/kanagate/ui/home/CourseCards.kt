@@ -104,7 +104,7 @@ private fun KanaPreview(kana: List<Kana>, isNew: Boolean, color: Color) {
 
 /** O foco do app: o trilho Kumon (palavras na ordem das folhas), com o que há para estudar agora. */
 @Composable
-fun KumonCard(overview: dev.jcmonteiro.kanagate.kumon.KumonOverview, lang: dev.jcmonteiro.kanagate.kumon.KumonLang, seeded: Boolean, onStudy: () -> Unit) {
+fun KumonCard(overview: dev.jcmonteiro.kanagate.kumon.KumonOverview, lang: dev.jcmonteiro.kanagate.kumon.KumonLang, onStudy: () -> Unit) {
     val on = MaterialTheme.colorScheme.onPrimaryContainer
     val unit = overview.nextUnit
     val parts = listOfNotNull(
@@ -132,7 +132,6 @@ fun KumonCard(overview: dev.jcmonteiro.kanagate.kumon.KumonOverview, lang: dev.j
             } else {
                 Text(stringResource(R.string.kumon_all_seen), style = MaterialTheme.typography.bodyMedium, color = on)
             }
-            if (!seeded) Text(stringResource(R.string.kumon_seeded), style = MaterialTheme.typography.bodySmall, color = on, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(16.dp))
             Button(onClick = onStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.kumon_study), style = MaterialTheme.typography.titleMedium)
