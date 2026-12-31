@@ -119,10 +119,11 @@ object KanaData {
     private val visualHira = listOf(
         "ぬ" to "め", "わ" to "れ", "れ" to "ね", "ね" to "わ", "は" to "ほ", "る" to "ろ",
         "さ" to "ち", "い" to "り", "こ" to "に", "き" to "さ", "ま" to "も", "ら" to "ち",
+        "あ" to "お",
     )
     private val visualKata = listOf(
         "シ" to "ツ", "ソ" to "ン", "ク" to "ケ", "ク" to "タ", "ウ" to "ワ", "コ" to "ユ",
-        "チ" to "テ", "メ" to "ナ", "フ" to "ワ",
+        "チ" to "テ", "メ" to "ナ", "フ" to "ワ", "ケ" to "タ", "シ" to "ン", "ツ" to "ソ",
     )
 
     private val visual: Map<String, List<String>> by lazy {
@@ -136,10 +137,14 @@ object KanaData {
 
     private fun poolOf(k: Kana) = if (k.script == Script.HIRAGANA) hiragana else katakana
 
+    /** Só os parecidos no desenho, sem os vizinhos de linha e coluna. */
+    fun lookalikes(k: Kana): List<Kana> =
+        visual[k.char].orEmpty().mapNotNull { c -> poolOf(k).firstOrNull { it.char == c } }
+
     fun confusables(k: Kana): List<Kana> {
         val all = poolOf(k)
         val out = linkedSetOf<Kana>()
-        visual[k.char].orEmpty().forEach { c -> all.firstOrNull { it.char == c }?.let(out::add) }
+        out += lookalikes(k)
         // vizinhos de mesma linha (consoante) e mesma coluna (vogal)
         val cons = k.romaji.dropLast(if (k.romaji.length > 1 && k.romaji.last() in "aiueo") 1 else 0)
         val vowel = k.romaji.last()
