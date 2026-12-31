@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,6 +63,8 @@ import dev.jcmonteiro.kanagate.data.ScriptMode
 import dev.jcmonteiro.kanagate.data.Settings
 import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
 import dev.jcmonteiro.kanagate.gate.Essentials
+import dev.jcmonteiro.kanagate.learn.LearnRepository
+import dev.jcmonteiro.kanagate.ui.learn.learnRepository
 import dev.jcmonteiro.kanagate.ui.theme.BannerCard
 import dev.jcmonteiro.kanagate.ui.theme.KanaGateTheme
 import dev.jcmonteiro.kanagate.ui.theme.CardPosition
@@ -78,10 +81,11 @@ class SettingsActivity : ComponentActivity() {
         val kv = SharedPreferencesKeyValueStore(this)
         val settingsStore = JsonSettingsStore(kv)
         val progressStore = JsonProgressStore(kv)
+        val course = learnRepository(this)
         setContent {
             KanaGateTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    SettingsScreen(settingsStore, progressStore)
+                    SettingsScreen(settingsStore, progressStore, course)
                 }
             }
         }
@@ -106,6 +110,7 @@ private fun loadLaunchable(context: Context): List<AppInfo> {
 private fun SettingsScreen(
     settingsStore: JsonSettingsStore,
     progressStore: JsonProgressStore,
+    course: LearnRepository,
 ) {
     val context = LocalContext.current
     var settings by remember { mutableStateOf(settingsStore.load()) }
@@ -115,13 +120,15 @@ private fun SettingsScreen(
     }
 
     var serviceOn by remember { mutableStateOf(isServiceEnabled(context)) }
-    var stats by remember { mutableStateOf(progressStore.stats()) }
+    var seenWords by remember { mutableStateOf(progressStore.stats().seenWords) }
+    var mastered by remember { mutableStateOf(course.overview(settings.scriptMode).mastered) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_RESUME) {
                 serviceOn = isServiceEnabled(context)
-                stats = progressStore.stats()
+                seenWords = progressStore.stats().seenWords
+                mastered = course.overview(settings.scriptMode).mastered
             }
         }
         lifecycle.addObserver(obs)
@@ -139,7 +146,16 @@ private fun SettingsScreen(
             .navigationBarsPadding()
             .padding(bottom = 24.dp),
     ) {
-        LargeTitle(stringResource(R.string.settings_title))
+        androidx.compose.material3.IconButton(
+            onClick = { (context as? android.app.Activity)?.finish() },
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+        ) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+            )
+        }
+        LargeTitle(stringResource(R.string.settings_title), top = 8.dp)
 
         if (serviceOn) {
             SettingRow(
@@ -159,7 +175,7 @@ private fun SettingsScreen(
         SettingRow(
             stringResource(R.string.apps_title),
             subtitle = (if (settings.skipApps.isEmpty()) stringResource(R.string.apps_none)
-            else stringResource(R.string.apps_count, settings.skipApps.size)) + "\n" + stringResource(R.string.apps_hint),
+            else androidx.compose.ui.res.pluralStringResource(R.plurals.apps_count, settings.skipApps.size, settings.skipApps.size)) + "\n" + stringResource(R.string.apps_hint),
             onClick = { showPicker = true },
         )
 
@@ -174,6 +190,7 @@ private fun SettingsScreen(
                         selected = settings.scriptMode == mode,
                         onClick = { update(settings.copy(scriptMode = mode)) },
                         shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                        colors = SegmentedButtonDefaults.colors(inactiveContainerColor = androidx.compose.ui.graphics.Color.Transparent),
                     ) {
                         Text(
                             stringResource(
@@ -201,7 +218,7 @@ private fun SettingsScreen(
         }
 
         SectionHeader(stringResource(R.string.section_progress))
-        SettingRow(stringResource(R.string.stats_line, stats.mastered, stats.seenWords))
+        SettingRow(stringResource(R.string.stats_line, mastered, seenWords))
     }
 
     if (showPicker) {

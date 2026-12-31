@@ -29,6 +29,8 @@ class QuizEngine(
     private val progress: ProgressStore,
     private val clock: Clock,
     private val random: Random = Random.Default,
+    /** Avisa o curso (pergunta, opção escolhida, acertou). Uma falha aqui nunca muda o resultado do gate. */
+    private val onAnswered: ((Question, Int, Boolean) -> Unit)? = null,
 ) {
     fun nextRound(settings: Settings): Round {
         val today = LocalDate.now(clock).toString()
@@ -49,6 +51,7 @@ class QuizEngine(
         val ok = chosen == question.correctIndex
         val s = progress.score(question.itemId)
         progress.setScore(question.itemId, if (ok) minOf(MAX_SCORE, s + 1) else maxOf(0, s - 2))
+        runCatching { onAnswered?.invoke(question, chosen, ok) }
         return ok
     }
 
