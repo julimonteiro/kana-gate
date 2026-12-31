@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -71,11 +72,15 @@ private fun cardShape(position: CardPosition): RoundedCornerShape {
 
 /** Cartão de grupo: fundo em "surface container", 2dp de espaço entre os vizinhos. */
 @Composable
-fun SettingCard(position: CardPosition = CardPosition.ONLY, content: @Composable () -> Unit) {
+fun SettingCard(
+    position: CardPosition = CardPosition.ONLY,
+    container: Color = MaterialTheme.colorScheme.surfaceContainer,
+    content: @Composable () -> Unit,
+) {
     val gap: Dp = 2.dp
     Surface(
         shape = cardShape(position),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = container,
         modifier = Modifier
             .fillMaxWidth()
             .padding(

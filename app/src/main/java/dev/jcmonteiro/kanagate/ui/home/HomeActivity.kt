@@ -83,6 +83,8 @@ import dev.jcmonteiro.kanagate.progress.Cell
 import dev.jcmonteiro.kanagate.progress.Level
 import dev.jcmonteiro.kanagate.progress.ProgressTables
 import dev.jcmonteiro.kanagate.ui.learn.LearnActivity
+import dev.jcmonteiro.kanagate.learn.LearnRuntime
+import dev.jcmonteiro.kanagate.ui.learn.GoalCard
 import dev.jcmonteiro.kanagate.ui.learn.learnRepository
 import dev.jcmonteiro.kanagate.ui.settings.SettingsActivity
 import dev.jcmonteiro.kanagate.ui.theme.BannerCard
@@ -166,6 +168,11 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
 
         if (overview.onboarded) {
             StudyCard(overview, preview, onStudy = { study(SessionType.COURSE) }, onFree = { study(SessionType.FREE) })
+            val goalTarget = remember(version) { settings.load().dailyGoal }
+            if (goalTarget > 0) {
+                val goal = remember(version) { LearnRuntime.dailyGoal }
+                GoalCard(remember(version) { goal.today() }, goalTarget, remember(version) { goal.week() })
+            }
         } else {
             WelcomeCard(overview.hasLegacy, onZero = { start(SessionType.COURSE) }, onPlacement = { start(SessionType.PLACEMENT) })
         }

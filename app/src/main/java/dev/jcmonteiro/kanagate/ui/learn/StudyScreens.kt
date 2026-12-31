@@ -3,6 +3,7 @@ package dev.jcmonteiro.kanagate.ui.learn
 import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -128,6 +130,7 @@ fun StudyApp(controller: StudyController, speak: ((String) -> Unit)?, progress: 
         return accepted
     }
 
+    val haptics = rememberHaptics()
     LaunchedEffect(state) {
         when (val s = state) {
             is StudyState.Teaching -> speak?.invoke(s.card.speech)
@@ -136,6 +139,7 @@ fun StudyApp(controller: StudyController, speak: ((String) -> Unit)?, progress: 
                 if (speak == null || speech == null) act(s) { controller.cannotListen() } else speak(speech)
             }
             is StudyState.Feedback -> {
+                if (!s.feedback.ok) haptics.wrong() else if (s.feedback.justMastered) haptics.celebrate() else haptics.right()
                 s.feedback.speech?.let { speak?.invoke(it) }
                 if (s.feedback.ok) {
                     delay(RIGHT_ANSWER_MS)
@@ -404,7 +408,12 @@ private fun PromptCard(exercise: Exercise, right: StudyFeedback?, speak: ((Strin
         ExerciseKind.WORD -> R.string.gate_q_word_reading
         else -> R.string.gate_q_kana_to_romaji
     }
-    StudyBlock(if (right != null) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer, Modifier.fillMaxHeight()) {
+    val container by animateColorAsState(
+        if (right != null) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        tween(220), label = "prompt",
+    )
+    Box(Modifier.fillMaxHeight()) {
+    StudyBlock(container, Modifier.fillMaxHeight().pop(right, enabled = right != null)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 if (right == null) stringResource(label)
@@ -414,6 +423,17 @@ private fun PromptCard(exercise: Exercise, right: StudyFeedback?, speak: ((Strin
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
+            if (right?.justMastered == true) {
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Star, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(R.string.study_mastered),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
             val speech = exercise.speech
             if (exercise.item.kind == ExerciseKind.LISTEN) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -425,6 +445,11 @@ private fun PromptCard(exercise: Exercise, right: StudyFeedback?, speak: ((Strin
                 FittedText(exercise.prompt, Modifier.weight(1f).fillMaxWidth())
             }
         }
+    }
+    if (right?.justMastered == true) {
+        val c = MaterialTheme.colorScheme
+        Burst(right, listOf(c.primary, c.tertiary, c.secondary), Modifier.matchParentSize())
+    }
     }
 }
 
@@ -459,12 +484,16 @@ private fun ChoiceScreen(
 
 @Composable
 private fun OptionTile(text: String, picked: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val color by animateColorAsState(
+        if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+        tween(180), label = "tile",
+    )
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
-        color = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = color,
         contentColor = if (picked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.semantics { role = Role.Button },
+        modifier = modifier.pop(picked, enabled = picked).semantics { role = Role.Button },
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             if (picked) {
@@ -550,7 +579,7 @@ private fun WrongScreen(
                 stringResource(R.string.gate_wrong_title),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(bottom = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.padding(bottom = 12.dp).shake(state).semantics { liveRegion = LiveRegionMode.Polite },
             )
             StudyBlock(MaterialTheme.colorScheme.primaryContainer) {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {

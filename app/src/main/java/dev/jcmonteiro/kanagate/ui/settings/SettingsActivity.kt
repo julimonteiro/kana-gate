@@ -213,6 +213,25 @@ private fun SettingsScreen(
             steps = GRACE_CHOICES.size - 2,
             onChange = { update(settings.copy(graceSeconds = GRACE_CHOICES[it.roundToInt().coerceIn(0, GRACE_CHOICES.size - 1)])) },
         )
+        SettingCard(CardPosition.MIDDLE) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+                Text(
+                    stringResource(R.string.goal_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                )
+                Text(stringResource(R.string.goal_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    GOAL_CHOICES.forEachIndexed { i, value ->
+                        SegmentedButton(
+                            selected = settings.dailyGoal == value,
+                            onClick = { update(settings.copy(dailyGoal = value)) },
+                            shape = SegmentedButtonDefaults.itemShape(i, GOAL_CHOICES.size),
+                        ) { Text(if (value == 0) stringResource(R.string.goal_off) else value.toString()) }
+                    }
+                }
+            }
+        }
         SwitchRow(stringResource(R.string.new_word_title), settings.newWordFirst, CardPosition.LAST) {
             update(settings.copy(newWordFirst = it))
         }
@@ -235,6 +254,9 @@ private fun SettingsScreen(
         )
     }
 }
+
+/** Meta diária de perguntas; 0 desliga. */
+private val GOAL_CHOICES = listOf(0, 10, 20, 40)
 
 /** Opções da carência, em segundos: voltar ao app depois disso mostra o quiz de novo. */
 private val GRACE_CHOICES = listOf(0, 5, 10, 15, 30, 60, 120, 300, 600)
