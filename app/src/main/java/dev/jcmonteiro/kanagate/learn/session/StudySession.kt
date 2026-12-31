@@ -5,6 +5,7 @@ import dev.jcmonteiro.kanagate.content.Lang
 import dev.jcmonteiro.kanagate.content.Script
 import dev.jcmonteiro.kanagate.data.ScriptMode
 import dev.jcmonteiro.kanagate.learn.Answer
+import dev.jcmonteiro.kanagate.learn.DailyGoal
 import dev.jcmonteiro.kanagate.learn.AnswerMode
 import dev.jcmonteiro.kanagate.learn.Exercise
 import dev.jcmonteiro.kanagate.learn.ExerciseKind
@@ -31,6 +32,8 @@ class StudySession(
     private val canListen: Boolean,
     random: Random = Random.Default,
     private val config: LearnConfig = LearnConfig(),
+    private val goal: DailyGoal? = null,
+    private val goalTarget: Int = 0,
 ) : StudyController {
     private class Entry(val item: QueueItem, val retry: Boolean = false)
 
@@ -58,9 +61,12 @@ class StudySession(
     private val promoted = linkedSetOf<String>()
     private val missedReviews = linkedSetOf<String>()
     private val introduced = linkedSetOf<String>()
+    private val masteredNow = linkedSetOf<String>()
+    private var goalAtStart = 0
 
     override fun begin() {
         if (_state.value != StudyState.Loading) return
+        goalAtStart = goal?.today() ?: 0
         val all = repository.state()
         val inMode = all.copy(kana = all.kana.filterKeys(::fitsMode))
         queue += builder.build(repository.plan(mode), inMode, type, canListen).map { Entry(it) }
@@ -104,8 +110,9 @@ class StudySession(
         if (!current.retry) {
             questions++
             if (ok) firstTryRight++
+            goal?.add()
         }
-        save(exercise.item, ok, (grade as? Grade.Wrong)?.answeredId, elapsedMs)
+        val justMastered = save(exercise.item, ok, (grade as? Grade.Wrong)?.answeredId, elapsedMs)
         when {
             probing && ok -> queue.removeAll { it.item.ref == exercise.item.ref }
             !probing && !ok -> scheduleRetries(exercise.item)
@@ -114,29 +121,34 @@ class StudySession(
 
         val typed = (response as? Response.Typed)?.text
         _state.value = StudyState.Feedback(
-            exercise, feedback.feedback(exercise, grade, typed),
+            exercise, feedback.feedback(exercise, grade, typed).copy(justMastered = justMastered),
             mustRetype = !ok && exercise.item.kind!!.typed, step = step(completed + 1),
         )
         return true
     }
 
-    private fun save(item: QueueItem, ok: Boolean, answeredId: String?, elapsedMs: Long?) {
+    /** Devolve verdadeiro quando este acerto levou o kana a dominado pela primeira vez. */
+    private fun save(item: QueueItem, ok: Boolean, answeredId: String?, elapsedMs: Long?): Boolean {
         val kind = item.kind!!
         if (kind == ExerciseKind.WORD) {
             // O contrato guarda por kana; o tempo da palavra não é o de nenhum deles.
             SessionKana.idsOf(SessionKana.word(item.ref)).orEmpty()
                 .forEach { repository.record(Answer(it, kind, item.mode, ok)) }
-            return
+            return false
         }
         val id = item.ref
         if (ok && kind == ExerciseKind.TYPE_ROMAJI && id in taught && id !in repository.state().kana) {
             repository.introduce(id, if (probing) IntroSource.ALREADY_KNOWN else IntroSource.LESSON)
             introduced += id
         }
-        val before = repository.state().kana[id]?.box
-        val after = repository.record(Answer(id, kind, item.mode, ok, answeredId, elapsedMs))?.box
-        if (before != null && after != null && after > before) promoted += id
+        val before = repository.state().kana[id]
+        val after = repository.record(Answer(id, kind, item.mode, ok, answeredId, elapsedMs))
+        if (before != null && after != null && after.box > before.box) promoted += id
         if (!ok && item.mode == AnswerMode.REVIEW) missedReviews += id
+        val wasMastered = before == null || before.legacyMastered || before.box >= config.masteredBox
+        val isMastered = ok && after != null && !after.legacyMastered && after.box >= config.masteredBox
+        if (!wasMastered && isMastered) masteredNow += id
+        return !wasMastered && isMastered
     }
 
     /** O erro volta após 4 e após 9 itens (ou no fim, se faltarem itens). Novo erro recomeça a conta, até o teto. */
@@ -206,10 +218,14 @@ class StudySession(
     private fun finish() {
         val plan = repository.plan(mode)
         val comingBack = missedReviews + (taught - introduced)
+        val done = goal?.today() ?: 0
         _state.value = StudyState.Done(
             StudySummary(
                 firstTryRight, questions, kana(promoted), kana(comingBack), kana(introduced), plan.nextDueAt,
                 canContinue = if (type == SessionType.FREE) questions > 0 else plan.due.isNotEmpty() || plan.fresh.isNotEmpty(),
+                mastered = kana(masteredNow),
+                goalTarget = goalTarget, goalDone = done,
+                goalReached = goalTarget > 0 && goalAtStart < goalTarget && done >= goalTarget,
             ),
         )
     }

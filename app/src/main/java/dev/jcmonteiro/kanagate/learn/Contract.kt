@@ -107,10 +107,16 @@ data class TeachCard(val kana: Kana, val speech: String, val mnemonic: String?, 
 data class StudyFeedback(
     val ok: Boolean, val correct: String, val speech: String?,
     val why: String?, val contrast: Contrast?, val tip: String?, val meaning: String?,
+    /** Este acerto levou o kana à caixa de dominado pela primeira vez. */
+    val justMastered: Boolean = false,
 )
 data class StudySummary(
     val firstTryRight: Int, val questions: Int, val promoted: List<Kana>,
     val comingBack: List<Kana>, val introduced: List<Kana>, val nextDueAt: Long?, val canContinue: Boolean,
+    /** Kana que passaram a dominados nesta sessão. */
+    val mastered: List<Kana> = emptyList(),
+    /** Meta diária (0 = desligada), perguntas feitas hoje e se esta sessão foi a que a bateu. */
+    val goalTarget: Int = 0, val goalDone: Int = 0, val goalReached: Boolean = false,
 )
 data class Step(val done: Int, val total: Int)
 sealed interface StudyState {

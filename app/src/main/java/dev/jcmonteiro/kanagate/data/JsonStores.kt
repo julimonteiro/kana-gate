@@ -25,6 +25,7 @@ class JsonSettingsStore(private val kv: KeyValueStore) : SettingsStore {
             graceSeconds = safe(d.graceSeconds) { o.getInt("graceSeconds").also { require(it >= 0) } },
             scriptMode = safe(d.scriptMode) { ScriptMode.valueOf(o.getString("scriptMode")) },
             newWordFirst = safe(d.newWordFirst) { o.getBoolean("newWordFirst") },
+            dailyGoal = safe(d.dailyGoal) { o.getInt("dailyGoal").also { require(it >= 0) } },
         )
     }
 
@@ -35,6 +36,7 @@ class JsonSettingsStore(private val kv: KeyValueStore) : SettingsStore {
             .put("graceSeconds", settings.graceSeconds)
             .put("scriptMode", settings.scriptMode.name)
             .put("newWordFirst", settings.newWordFirst)
+            .put("dailyGoal", settings.dailyGoal)
         kv.put(K_SETTINGS, o.toString())
         kv.put(K_SCHEMA, SCHEMA.toString())
     }

@@ -8,6 +8,8 @@ data class Settings(
     val graceSeconds: Int = 5,
     val scriptMode: ScriptMode = ScriptMode.MIX,
     val newWordFirst: Boolean = true,
+    /** Meta diária de perguntas; 0 = desligada. */
+    val dailyGoal: Int = 20,
 ) {
     companion object {
         /** Apps de emergência de partida (mensagens, carteiras, transporte, 2FA, alarmes, remédio). */

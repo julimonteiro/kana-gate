@@ -11,12 +11,15 @@ object LearnRuntime {
     val clock: Clock = Clock.systemDefaultZone()
     lateinit var repository: LearnRepository
         private set
+    lateinit var dailyGoal: DailyGoal
+        private set
 
     @Synchronized
     fun init(context: Context) {
         if (started) return
         val kv = SharedPreferencesKeyValueStore(context.applicationContext)
         repository = JsonLearnRepository(kv, JsonProgressStore(kv), clock)
+        dailyGoal = DailyGoal(kv, clock)
         started = true
         // Migra já: um erro no gate antes da primeira leitura baixaria o score que seria importado.
         repository.state()

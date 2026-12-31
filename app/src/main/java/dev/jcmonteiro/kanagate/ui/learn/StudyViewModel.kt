@@ -61,10 +61,14 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
     private fun create(type: SessionType, canListen: Boolean): StudyController {
         val app = getApplication<Application>()
         val repository = learnRepository(app)
-        val mode = GateRuntime.settingsStore.load().scriptMode
+        val settings = GateRuntime.settingsStore.load()
+        val mode = settings.scriptMode
         val lang = Lang.of(Locale(app.getString(R.string.content_lang)))
         return if (type == SessionType.PLACEMENT) PlacementSession(repository, mode, lang)
-        else StudySession(repository, type, mode, lang, canListen)
+        else StudySession(
+            repository, type, mode, lang, canListen,
+            goal = LearnRuntime.dailyGoal, goalTarget = settings.dailyGoal,
+        )
     }
 
     override fun onCleared() {
