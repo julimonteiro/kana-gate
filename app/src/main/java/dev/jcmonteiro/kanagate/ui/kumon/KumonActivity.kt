@@ -28,6 +28,17 @@ class KumonViewModel(app: Application) : AndroidViewModel(app) {
     var session by mutableStateOf(create())
         private set
 
+    /** Nulo enquanto a voz carrega ou quando o aparelho não tem voz japonesa offline. */
+    var speak by mutableStateOf<((String) -> Unit)?>(null)
+        private set
+    private var speaker: dev.jcmonteiro.kanagate.ui.learn.Speaker? = null
+
+    init {
+        speaker = dev.jcmonteiro.kanagate.ui.learn.Speaker(app) { speak = it }
+    }
+
+    override fun onCleared() { speaker?.shutdown() }
+
     fun again() { session = create() }
 
     private fun create(): KumonSession {
@@ -48,7 +59,7 @@ class KumonActivity : ComponentActivity() {
         setContent {
             KanaGateTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    KumonApp(model.session, onAgain = model::again, onClose = ::finish)
+                    KumonApp(model.session, model.speak, onAgain = model::again, onClose = ::finish)
                 }
             }
         }

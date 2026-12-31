@@ -59,6 +59,7 @@ import dev.jcmonteiro.kanagate.ui.learn.MainButton
 import dev.jcmonteiro.kanagate.ui.learn.OptionTile
 import dev.jcmonteiro.kanagate.ui.learn.PromptWithControls
 import dev.jcmonteiro.kanagate.ui.learn.RomajiField
+import dev.jcmonteiro.kanagate.ui.learn.Sfx
 import dev.jcmonteiro.kanagate.ui.learn.StudyBlock
 import dev.jcmonteiro.kanagate.ui.learn.pop
 import dev.jcmonteiro.kanagate.ui.learn.rememberHaptics
@@ -68,16 +69,20 @@ import kotlinx.coroutines.delay
 private const val RIGHT_MS = 800L
 
 @Composable
-fun KumonApp(session: KumonSession, onAgain: () -> Unit, onClose: () -> Unit) {
+fun KumonApp(session: KumonSession, speak: ((String) -> Unit)?, onAgain: () -> Unit, onClose: () -> Unit) {
     val state by session.state.collectAsState()
     var text by rememberSaveable { mutableStateOf("") }
     val haptics = rememberHaptics()
 
     LaunchedEffect(state) {
         when (val s = state) {
+            is KumonState.Teach -> speak?.invoke(s.word.text)
             is KumonState.Ask -> text = ""
             is KumonState.Feedback -> {
                 if (!s.ok) haptics.wrong() else if (s.justMastered) haptics.celebrate() else haptics.right()
+                Sfx.play(if (!s.ok) Sfx.Sound.WRONG else if (s.justMastered) Sfx.Sound.CELEBRATE else Sfx.Sound.RIGHT)
+                // A voz só diz a palavra depois da resposta: antes, entregaria o que a pergunta pede.
+                speak?.invoke(s.question.word.text)
                 if (s.ok) {
                     delay(RIGHT_MS)
                     if (session.state.value === s) session.next()
@@ -109,7 +114,7 @@ fun KumonApp(session: KumonSession, onAgain: () -> Unit, onClose: () -> Unit) {
                 )
             } else when (s) {
                 KumonState.Loading -> Box(Modifier.fillMaxSize())
-                is KumonState.Teach -> TeachScreen(s.word) { session.next() }
+                is KumonState.Teach -> TeachScreen(s.word, speak) { session.next() }
                 is KumonState.Feedback -> WrongScreen(s) { session.next() }
                 is KumonState.Done -> SummaryScreen(s.summary, onAgain, onClose)
                 is KumonState.Ask -> Unit
@@ -157,7 +162,7 @@ private fun WordBody(word: KumonWord, big: Boolean) {
 }
 
 @Composable
-private fun TeachScreen(word: KumonWord, onNext: () -> Unit) {
+private fun TeachScreen(word: KumonWord, speak: ((String) -> Unit)?, onNext: () -> Unit) {
     val meaning = wordMeaning(word)
     ContentWithActions(
         content = {
@@ -171,6 +176,7 @@ private fun TeachScreen(word: KumonWord, onNext: () -> Unit) {
                     WordBody(word, big = true)
                     Spacer(Modifier.height(12.dp))
                     Text(meaning, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                    if (speak != null) TextButton(onClick = { speak(word.text) }) { Text(stringResource(R.string.gate_listen)) }
                 }
             }
         },
@@ -314,7 +320,7 @@ private fun SummaryScreen(summary: KumonSummary, onAgain: () -> Unit, onClose: (
     val perfect = summary.questions >= 5 && summary.firstTryRight == summary.questions
     val celebrate = summary.mastered.isNotEmpty() || perfect
     val haptics = rememberHaptics()
-    LaunchedEffect(Unit) { if (celebrate) haptics.celebrate() }
+    LaunchedEffect(Unit) { if (celebrate) { haptics.celebrate(); Sfx.play(Sfx.Sound.CELEBRATE) } }
     ContentWithActions(
         content = {
             Box(Modifier.fillMaxWidth()) {
