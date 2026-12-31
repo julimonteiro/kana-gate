@@ -29,7 +29,7 @@ class LearnActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val session = model.session
                     if (session == null) StudyLoading()
-                    else key(session) { StudyApp(session, model.speak, onAgain = model::again, onClose = ::finish) }
+                    else key(session) { StudyApp(session, model.speak, model::overview, onAgain = model::again, onClose = ::finish) }
                 }
             }
         }

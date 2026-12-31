@@ -47,14 +47,14 @@
     <string name="content_lang" translatable="false">en</string>
     <string name="home_title">Kana</string>
     <string name="home_mastered">%1$d of %2$d kana mastered</string>
-    <string name="home_chart">Chart</string>
+    <string name="home_chart">Kana chart</string>
     <string name="level_new">New</string>
     <string name="level_learning">Learning</string>
-    <string name="level_good">Good</string>
+    <string name="level_good">Almost</string>
     <string name="level_mastered">Mastered</string>
     <string name="apps_hint">The quiz shows on every app. Only these have a Skip button, with no limit.</string>
     <string name="study_now">Study now</string>
-    <string name="study_duration">About 5 to 10 minutes</string>
+    <string name="study_duration">About %1$d min</string>
     <string name="study_up_to_date">All caught up</string>
     <string name="study_next_review">Next review: %1$s</string>
     <string name="study_free">Free practice</string>
@@ -67,7 +67,7 @@
     <string name="home_placement">Take the placement test</string>
     <string name="welcome_question">Can you already read any kana?</string>
     <string name="welcome_zero">Start from zero</string>
-    <string name="welcome_zero_hint">Learn a few kana at a time</string>
+    <string name="welcome_zero_hint">A few kana at a time, starting with あ</string>
     <string name="welcome_resume">Continue where I left off</string>
     <string name="welcome_resume_hint">Review what you have already seen, then learn new kana</string>
     <string name="welcome_placement">I already know some</string>
@@ -75,7 +75,7 @@
     <string name="welcome_legacy">Your progress was kept. Now let\'s confirm it by typing.</string>
     <string name="study_new_kana">New kana</string>
     <string name="study_got_it">Got it</string>
-    <string name="study_already_know">I already know it</string>
+    <string name="study_already_know">I know this one: test me</string>
     <string name="study_stop">Stop here</string>
     <string name="study_q_listen">Which kana did you hear?</string>
     <string name="study_q_contrast">Look closely: how is it read?</string>
@@ -92,19 +92,30 @@
     <string name="summary_score">%1$d/%2$d</string>
     <string name="summary_first_try">right on the first try</string>
     <string name="summary_empty">Nothing to study right now</string>
-    <string name="summary_promoted">Moved up</string>
-    <string name="summary_introduced">New</string>
-    <string name="summary_coming_back">Coming back soon</string>
+    <string name="summary_promoted">Stronger in your memory</string>
+    <string name="summary_introduced">New on your chart</string>
+    <string name="summary_coming_back">Need another look</string>
     <string name="summary_next">Next review</string>
     <string name="summary_finish">Finish</string>
-    <string name="summary_again">One more</string>
+    <string name="summary_again">One more session</string>
     <plurals name="study_reviews">
         <item quantity="one">%1$d review</item>
         <item quantity="other">%1$d reviews</item>
     </plurals>
     <plurals name="study_new">
-        <item quantity="one">%1$d new</item>
-        <item quantity="other">%1$d new</item>
+        <item quantity="one">%1$d new kana</item>
+        <item quantity="other">%1$d new kana</item>
     </plurals>
     <string name="back">Back</string>
+    <string name="home_mastered_hint">A kana is mastered when you type it right after some time without seeing it.</string>
+    <string name="home_bar_state">%1$d mastered, %2$d almost, %3$d learning, out of %4$d</string>
+    <string name="study_preview">Can you read these?</string>
+    <string name="study_preview_new">You\'ll learn</string>
+    <string name="study_rest_hint">Nothing to do until then. The break is what makes it stick.</string>
+    <string name="welcome_intro">Kana are the letters of Japanese, and each one is a sound. There are two sets: hiragana and katakana.</string>
+    <string name="contrast_right">correct</string>
+    <string name="contrast_yours">yours</string>
+    <string name="summary_mistakes_hint">Mistakes show what to review. These kana will come back.</string>
+    <string name="summary_total">Mastered so far</string>
+    <string name="summary_total_value">%1$d of %2$d</string>
 </resources>

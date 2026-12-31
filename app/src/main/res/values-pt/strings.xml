@@ -47,14 +47,14 @@
     <string name="content_lang" translatable="false">pt</string>
     <string name="home_title">Kana</string>
     <string name="home_mastered">%1$d de %2$d kana dominados</string>
-    <string name="home_chart">Quadro</string>
+    <string name="home_chart">Quadro de kana</string>
     <string name="level_new">Novo</string>
     <string name="level_learning">Aprendendo</string>
-    <string name="level_good">Bom</string>
+    <string name="level_good">Quase lá</string>
     <string name="level_mastered">Dominado</string>
     <string name="apps_hint">O quiz aparece em todo app. Só estes têm o botão Pular, sem limite.</string>
     <string name="study_now">Estudar agora</string>
-    <string name="study_duration">Cerca de 5 a 10 minutos</string>
+    <string name="study_duration">Cerca de %1$d min</string>
     <string name="study_up_to_date">Em dia</string>
     <string name="study_next_review">Próxima revisão: %1$s</string>
     <string name="study_free">Treino livre</string>
@@ -67,7 +67,7 @@
     <string name="home_placement">Fazer teste de nivelamento</string>
     <string name="welcome_question">Você já lê algum kana?</string>
     <string name="welcome_zero">Começar do zero</string>
-    <string name="welcome_zero_hint">Aprenda poucos kana de cada vez</string>
+    <string name="welcome_zero_hint">Poucos kana de cada vez, a partir do あ</string>
     <string name="welcome_resume">Continuar de onde parei</string>
     <string name="welcome_resume_hint">Revise o que já viu e depois aprenda kana novos</string>
     <string name="welcome_placement">Já sei alguns</string>
@@ -75,7 +75,7 @@
     <string name="welcome_legacy">Seu progresso foi mantido; vamos confirmar digitando.</string>
     <string name="study_new_kana">Kana novo</string>
     <string name="study_got_it">Entendi</string>
-    <string name="study_already_know">Já sei</string>
+    <string name="study_already_know">Já sei: pode testar</string>
     <string name="study_stop">Parar aqui</string>
     <string name="study_q_listen">Qual kana você ouviu?</string>
     <string name="study_q_contrast">Olhe com atenção: como se lê?</string>
@@ -92,19 +92,30 @@
     <string name="summary_score">%1$d/%2$d</string>
     <string name="summary_first_try">certos de primeira</string>
     <string name="summary_empty">Nada para estudar agora</string>
-    <string name="summary_promoted">Subiram</string>
-    <string name="summary_introduced">Novos</string>
-    <string name="summary_coming_back">Voltam logo</string>
+    <string name="summary_promoted">Mais firmes na memória</string>
+    <string name="summary_introduced">Novos no seu quadro</string>
+    <string name="summary_coming_back">Pedem mais uma olhada</string>
     <string name="summary_next">Próxima revisão</string>
     <string name="summary_finish">Concluir</string>
-    <string name="summary_again">Mais uma</string>
+    <string name="summary_again">Mais uma sessão</string>
     <plurals name="study_reviews">
         <item quantity="one">%1$d revisão</item>
         <item quantity="other">%1$d revisões</item>
     </plurals>
     <plurals name="study_new">
-        <item quantity="one">%1$d novo</item>
-        <item quantity="other">%1$d novos</item>
+        <item quantity="one">%1$d kana novo</item>
+        <item quantity="other">%1$d kana novos</item>
     </plurals>
     <string name="back">Voltar</string>
+    <string name="home_mastered_hint">Um kana fica dominado quando você digita certo depois de um tempo sem ver.</string>
+    <string name="home_bar_state">%1$d dominados, %2$d quase lá, %3$d aprendendo, de %4$d</string>
+    <string name="study_preview">Você lê estes?</string>
+    <string name="study_preview_new">Você vai aprender</string>
+    <string name="study_rest_hint">Até lá, pode descansar: o intervalo ajuda a fixar.</string>
+    <string name="welcome_intro">Kana são as letras do japonês, e cada uma é um som. São dois conjuntos: hiragana e katakana.</string>
+    <string name="contrast_right">certo</string>
+    <string name="contrast_yours">o seu</string>
+    <string name="summary_mistakes_hint">Os erros mostram o que revisar. Esses kana vão voltar.</string>
+    <string name="summary_total">Dominados até agora</string>
+    <string name="summary_total_value">%1$d de %2$d</string>
 </resources>

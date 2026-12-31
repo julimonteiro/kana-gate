@@ -81,6 +81,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import dev.jcmonteiro.kanagate.R
 import dev.jcmonteiro.kanagate.content.Kana
 import dev.jcmonteiro.kanagate.learn.Contrast
+import dev.jcmonteiro.kanagate.learn.CourseOverview
 import dev.jcmonteiro.kanagate.learn.Exercise
 import dev.jcmonteiro.kanagate.learn.ExerciseKind
 import dev.jcmonteiro.kanagate.learn.Response
@@ -93,9 +94,9 @@ import kotlinx.coroutines.delay
 
 private const val RIGHT_ANSWER_MS = 800L
 
-/** A sessão inteira, da primeira pergunta ao resumo. [speak] é nulo quando não há voz japonesa offline. */
+/** A sessão inteira, da primeira pergunta ao resumo. [progress] é lido no fim, já com as respostas gravadas. [speak] é nulo quando não há voz japonesa offline. */
 @Composable
-fun StudyApp(controller: StudyController, speak: ((String) -> Unit)?, onAgain: () -> Unit, onClose: () -> Unit) {
+fun StudyApp(controller: StudyController, speak: ((String) -> Unit)?, progress: () -> CourseOverview, onAgain: () -> Unit, onClose: () -> Unit) {
     val state by controller.state.collectAsState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var text by rememberSaveable { mutableStateOf("") }
@@ -184,7 +185,7 @@ fun StudyApp(controller: StudyController, speak: ((String) -> Unit)?, onAgain: (
                     },
                     onNext = { act(s) { controller.next() } },
                 )
-                is StudyState.Done -> SummaryScreen(s.summary, onAgain, onClose)
+                is StudyState.Done -> SummaryScreen(s.summary, remember(s) { progress() }, onAgain, onClose)
             }
         }
     }
@@ -603,8 +604,8 @@ private fun ContrastBlock(contrast: Contrast) {
     StudyBlock(MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ContrastKana(contrast.a, Modifier.weight(1f))
-                ContrastKana(contrast.b, Modifier.weight(1f))
+                ContrastKana(contrast.a, right = true, Modifier.weight(1f))
+                ContrastKana(contrast.b, right = false, Modifier.weight(1f))
             }
             contrast.difference?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp)) }
         }
@@ -612,17 +613,20 @@ private fun ContrastBlock(contrast: Contrast) {
 }
 
 @Composable
-private fun ContrastKana(kana: Kana, modifier: Modifier) {
+private fun ContrastKana(kana: Kana, right: Boolean, modifier: Modifier) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
+        color = if (right) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = if (right) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.semantics(mergeDescendants = true) {},
     ) {
         // Letra e som na mesma linha: com o teclado aberto, a comparação inteira cabe na tela.
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             FittedText(kana.char, Modifier.weight(1f).height(72.dp))
-            Text(kana.romaji, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(horizontal = 8.dp))
+            Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(kana.romaji, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+                Text(stringResource(if (right) R.string.contrast_right else R.string.contrast_yours), style = MaterialTheme.typography.labelMedium)
+            }
         }
     }
 }

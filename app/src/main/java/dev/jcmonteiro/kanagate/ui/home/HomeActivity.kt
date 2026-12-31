@@ -8,6 +8,7 @@ import android.provider.Settings as AndroidSettings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,13 +28,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -53,6 +55,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -70,7 +74,9 @@ import dev.jcmonteiro.kanagate.data.JsonProgressStore
 import dev.jcmonteiro.kanagate.data.JsonSettingsStore
 import dev.jcmonteiro.kanagate.data.SettingsStore
 import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
+import dev.jcmonteiro.kanagate.learn.CourseOverview
 import dev.jcmonteiro.kanagate.learn.LearnRepository
+import dev.jcmonteiro.kanagate.learn.Lots
 import dev.jcmonteiro.kanagate.learn.Mastery
 import dev.jcmonteiro.kanagate.learn.SessionType
 import dev.jcmonteiro.kanagate.progress.Cell
@@ -124,6 +130,11 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
     }
     var script by remember { mutableStateOf(Script.HIRAGANA) }
     val overview = remember(version) { course.overview(settings.load().scriptMode) }
+    val preview = remember(version) {
+        // O que é novo desperta mais curiosidade; sem novidade, as revisões mais atrasadas.
+        val plan = course.plan(settings.load().scriptMode)
+        plan.fresh.ifEmpty { plan.due }.take(PREVIEW_SIZE).mapNotNull(Lots::kana)
+    }
     val table = remember(version, script) { ProgressTables.build(script, progress) }
     val study = { type: SessionType -> context.startActivity(LearnActivity.intent(context, type)) }
     val start = { type: SessionType ->
@@ -154,7 +165,7 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
         }
 
         if (overview.onboarded) {
-            StudyCard(overview, onStudy = { study(SessionType.COURSE) }, onFree = { study(SessionType.FREE) })
+            StudyCard(overview, preview, onStudy = { study(SessionType.COURSE) }, onFree = { study(SessionType.FREE) })
         } else {
             WelcomeCard(overview.hasLegacy, onZero = { start(SessionType.COURSE) }, onPlacement = { start(SessionType.PLACEMENT) })
         }
@@ -164,10 +175,16 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
                 stringResource(R.string.home_mastered, overview.mastered, overview.perScript * 2),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             )
-            Spacer(Modifier.height(12.dp))
-            ScriptBar(stringResource(R.string.script_hiragana), overview.hiraganaMastered, overview.perScript)
+            Text(
+                stringResource(R.string.home_mastered_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            ScriptBar(stringResource(R.string.script_hiragana), "h:", overview)
             Spacer(Modifier.height(8.dp))
-            ScriptBar(stringResource(R.string.script_katakana), overview.katakanaMastered, overview.perScript)
+            ScriptBar(stringResource(R.string.script_katakana), "k:", overview)
         } }
 
         SectionHeader(stringResource(R.string.home_chart))
@@ -215,6 +232,8 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
     }
 }
 
+private const val PREVIEW_SIZE = 5
+
 private fun idOf(kana: Kana): String = (if (kana.script == Script.HIRAGANA) "h:" else "k:") + kana.char
 
 private val allIds: List<String> = (KanaData.hiragana + KanaData.katakana).map(::idOf)
@@ -227,18 +246,27 @@ private fun levelOf(cell: Cell, mastery: Map<String, Mastery>): Level = when (ma
     Mastery.MASTERED -> Level.MASTERED
 }
 
+/** Barra nas mesmas cores do quadro: mostra também o que está a caminho, não só o que já foi dominado. */
 @Composable
-private fun ScriptBar(label: String, value: Int, total: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun ScriptBar(label: String, prefix: String, overview: CourseOverview) {
+    val total = overview.perScript
+    val count = overview.mastery.filterKeys { it.startsWith(prefix) }.values.groupingBy { it }.eachCount()
+    val mastered = count[Mastery.MASTERED] ?: 0
+    val good = count[Mastery.GOOD] ?: 0
+    val learning = count[Mastery.LEARNING] ?: 0
+    val state = stringResource(R.string.home_bar_state, mastered, good, learning, total)
+    Row(Modifier.clearAndSetSemantics { contentDescription = "$label: $state" }, verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(min = 88.dp).padding(end = 8.dp))
-        LinearProgressIndicator(
-            progress = { if (total == 0) 0f else value.toFloat() / total },
-            modifier = Modifier.weight(1f).height(8.dp),
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
-        Text("$value/$total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp))
+        Surface(shape = CircleShape, color = levelColors(Level.NEW).first, modifier = Modifier.weight(1f).height(10.dp)) {
+            Row(Modifier.fillMaxSize()) {
+                listOf(Level.MASTERED to mastered, Level.GOOD to good, Level.LEARNING to learning).forEach { (level, n) ->
+                    if (n > 0) Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(levelColors(level).first))
+                }
+                val rest = total - mastered - good - learning
+                if (rest > 0) Spacer(Modifier.weight(rest.toFloat()))
+            }
+        }
+        Text("$mastered/$total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 48.dp).padding(start = 12.dp))
     }
 }
 
@@ -278,7 +306,7 @@ private fun KanaTile(cell: Cell, level: Level) {
     Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = bg, modifier = Modifier.fillMaxWidth().aspectRatio(0.9f).semantics(mergeDescendants = true) { stateDescription = state }) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(cell.kana.char, color = fg, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-            Text(cell.kana.romaji, color = fg, fontSize = 11.sp)
+            Text(cell.kana.romaji, color = fg, fontSize = 13.sp)
         }
     }
 }

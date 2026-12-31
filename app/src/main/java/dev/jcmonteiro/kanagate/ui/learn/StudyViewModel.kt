@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import dev.jcmonteiro.kanagate.R
 import dev.jcmonteiro.kanagate.content.Lang
 import dev.jcmonteiro.kanagate.gate.GateRuntime
+import dev.jcmonteiro.kanagate.learn.CourseOverview
 import dev.jcmonteiro.kanagate.learn.LearnRepository
 import dev.jcmonteiro.kanagate.learn.LearnRuntime
 import dev.jcmonteiro.kanagate.learn.session.PlacementSession
@@ -53,6 +54,9 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         session = null
         controller(type, canListen = speak != null)
     }
+
+    fun overview(): CourseOverview =
+        learnRepository(getApplication()).overview(GateRuntime.settingsStore.load().scriptMode)
 
     private fun create(type: SessionType, canListen: Boolean): StudyController {
         val app = getApplication<Application>()

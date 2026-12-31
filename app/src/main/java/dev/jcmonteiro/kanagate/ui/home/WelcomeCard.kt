@@ -20,8 +20,16 @@ fun WelcomeCard(hasLegacy: Boolean, onZero: () -> Unit, onPlacement: () -> Unit)
         Text(
             stringResource(R.string.welcome_question),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = if (hasLegacy) 12.dp else 4.dp),
         )
+        if (!hasLegacy) {
+            Text(
+                stringResource(R.string.welcome_intro),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            )
+        }
         SettingRow(
             stringResource(if (hasLegacy) R.string.welcome_resume else R.string.welcome_zero),
             subtitle = stringResource(if (hasLegacy) R.string.welcome_resume_hint else R.string.welcome_zero_hint),
