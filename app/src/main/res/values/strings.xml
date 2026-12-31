@@ -161,4 +161,6 @@
     <string name="kumon_again">One more session</string>
     <string name="kumon_close">Close</string>
     <string name="kumon_letters_section">Letters</string>
+    <string name="kumon_tip_long">The dash ー holds the vowel: say it twice as long (koo, hii).</string>
+    <string name="kumon_tip_small_tsu">The small ッ is a short pause: hold the next consonant (kop·pu).</string>
 </resources>

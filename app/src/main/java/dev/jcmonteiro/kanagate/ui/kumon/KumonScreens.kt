@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ import dev.jcmonteiro.kanagate.kumon.KumonSession
 import dev.jcmonteiro.kanagate.kumon.KumonState
 import dev.jcmonteiro.kanagate.kumon.KumonSummary
 import dev.jcmonteiro.kanagate.kumon.KumonWord
+import dev.jcmonteiro.kanagate.kumon.Morae
 import dev.jcmonteiro.kanagate.ui.learn.Burst
 import dev.jcmonteiro.kanagate.ui.learn.ContentWithActions
 import dev.jcmonteiro.kanagate.ui.learn.FittedText
@@ -152,12 +154,35 @@ private fun TopBar(state: KumonState, onClose: () -> Unit) {
     }
 }
 
+/** Cores que se alternam por sílaba; o traço longo (ー) mantém a cor da sílaba que ele prolonga. */
+@Composable
+private fun moraColors() = MaterialTheme.colorScheme.let { listOf(it.primary, it.tertiary, it.secondary) }
+
+@Composable
+private fun MoraRow(word: KumonWord, big: Boolean) {
+    val colors = moraColors()
+    val morae = remember(word.text) { Morae.split(word.text) }
+    var idx = -1
+    Row(horizontalArrangement = Arrangement.spacedBy(if (big) 10.dp else 6.dp), verticalAlignment = Alignment.Top) {
+        morae.forEach { m ->
+            if (m.kana != "ー") idx++
+            val c = colors[idx.coerceAtLeast(0) % colors.size]
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(m.kana, fontSize = if (big) 44.sp else 34.sp, color = c, fontWeight = FontWeight.Medium)
+                Text(m.romaji, fontSize = if (big) 22.sp else 18.sp, color = c, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
 @Composable
 private fun WordBody(word: KumonWord, big: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(word.emoji, fontSize = if (big) 72.sp else 40.sp)
-        Text(word.text, style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Medium), textAlign = TextAlign.Center)
-        Text(word.romaji, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        MoraRow(word, big)
+        if ('ー' in word.text) Text(stringResource(R.string.kumon_tip_long), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
+        if ('ッ' in word.text) Text(stringResource(R.string.kumon_tip_small_tsu), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

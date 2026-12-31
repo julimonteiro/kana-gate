@@ -176,7 +176,8 @@ class KumonSession(
     }
 
     companion object {
-        const val MAX_NEW = 5
+        /** Palavras novas por sessão = o que uma folha do Kumon traz (nas folhas do usuário: ~1 palavra por folha, a+b = 2). */
+        const val MAX_NEW = 2
         const val MAX_DUE = 15
         private const val MASTERED_BOX = 4
     }

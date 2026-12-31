@@ -161,4 +161,6 @@
     <string name="kumon_again">Mais uma sessão</string>
     <string name="kumon_close">Fechar</string>
     <string name="kumon_letters_section">Letras</string>
+    <string name="kumon_tip_long">O traço ー prolonga a vogal: segure o dobro do tempo (koo, hii).</string>
+    <string name="kumon_tip_small_tsu">O ッ pequeno é uma pausa curta: segure a consoante seguinte (kop·pu).</string>
 </resources>

@@ -86,7 +86,7 @@ class KumonSessionTest {
             }
         }
         assertTrue(s.state() is KumonState.Done)
-        assertTrue(goal.today() >= 5)
+        assertEquals(KumonSession.MAX_NEW, goal.today())
         assertEquals(1, progress.states().getValue(id).box)
     }
 

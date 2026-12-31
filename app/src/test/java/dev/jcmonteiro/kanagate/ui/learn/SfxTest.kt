@@ -10,7 +10,7 @@ class SfxTest {
             val pcm = Sfx.render(s, 22050)
             assertTrue(s.name, pcm.size > 1000)
             assertTrue(s.name, pcm.any { it.toInt() != 0 })
-            assertEquals(s.name, s.notes.sumOf { it.ms } * 22050 / 1000, pcm.size)
+            assertEquals(s.name, s.notes.sumOf { it.ms * 22050 / 1000 }, pcm.size)
         }
     }
 
