@@ -17,6 +17,8 @@ class JsonLearnRepositoryTest {
         val writes = mutableListOf<String>()
         override fun get(key: String) = kv.get(key)
         override fun put(key: String, value: String) { writes += key; kv.put(key, value) }
+        override fun all() = kv.all()
+        override fun replaceAll(data: Map<String, String>) = kv.replaceAll(data)
     }
 
     private val clock = TestClock()

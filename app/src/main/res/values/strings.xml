@@ -163,4 +163,16 @@
     <string name="kumon_tip_long">The dash ー holds the vowel: say it twice as long (koo, hii).</string>
     <string name="kumon_tip_small_tsu">The small ッ is a short pause: hold the next consonant (kop·pu).</string>
     <string name="kumon_next_unit_plain">Next: %1$s</string>
+    <string name="backup_export">Export progress</string>
+    <string name="backup_export_hint">Saves a file with your progress and settings, to move to another phone.</string>
+    <string name="backup_import">Import progress</string>
+    <string name="backup_import_hint">Loads a file saved by Export progress.</string>
+    <string name="backup_exported">Progress saved.</string>
+    <string name="backup_failed">Could not save the file.</string>
+    <string name="backup_invalid">That file is not a Kana Gate backup.</string>
+    <string name="backup_confirm_title">Replace the progress on this phone?</string>
+    <string name="backup_confirm_body">Everything here (progress and settings) will be replaced by what is in the file. This cannot be undone.</string>
+    <string name="backup_confirm_ok">Replace</string>
+    <string name="backup_cancel">Cancel</string>
+    <string name="backup_imported">Progress loaded.</string>
 </resources>

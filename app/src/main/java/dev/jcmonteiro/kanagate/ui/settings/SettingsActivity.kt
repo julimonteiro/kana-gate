@@ -59,6 +59,7 @@ import kotlin.math.roundToInt
 import dev.jcmonteiro.kanagate.R
 import dev.jcmonteiro.kanagate.data.JsonProgressStore
 import dev.jcmonteiro.kanagate.data.JsonSettingsStore
+import dev.jcmonteiro.kanagate.data.Backup
 import dev.jcmonteiro.kanagate.data.ScriptMode
 import dev.jcmonteiro.kanagate.data.Settings
 import dev.jcmonteiro.kanagate.data.SharedPreferencesKeyValueStore
@@ -114,6 +115,31 @@ private fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var settings by remember { mutableStateOf(settingsStore.load()) }
+    val backupKv = remember { SharedPreferencesKeyValueStore(context) }
+    var pendingImport by remember { mutableStateOf<Map<String, String>?>(null) }
+    fun toast(res: Int) = android.widget.Toast.makeText(context, res, android.widget.Toast.LENGTH_LONG).show()
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri, "wt")!!.use {
+                    it.write(Backup.export(backupKv.all(), java.time.LocalDate.now().toString()).toByteArray())
+                }
+            }.isSuccess
+            toast(if (ok) R.string.backup_exported else R.string.backup_failed)
+        }
+    }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            val data = runCatching {
+                Backup.parse(context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) })
+            }.getOrNull()
+            if (data == null) toast(R.string.backup_invalid) else pendingImport = data
+        }
+    }
     fun update(new: Settings) {
         settings = new
         settingsStore.save(new)
@@ -237,7 +263,32 @@ private fun SettingsScreen(
         }
 
         SectionHeader(stringResource(R.string.section_progress))
-        SettingRow(stringResource(R.string.stats_line, mastered, seenWords))
+        SettingRow(stringResource(R.string.stats_line, mastered, seenWords), position = CardPosition.FIRST)
+        SettingRow(
+            stringResource(R.string.backup_export), subtitle = stringResource(R.string.backup_export_hint),
+            onClick = { exportLauncher.launch("kana-gate-" + java.time.LocalDate.now() + ".json") }, position = CardPosition.MIDDLE,
+        )
+        SettingRow(
+            stringResource(R.string.backup_import), subtitle = stringResource(R.string.backup_import_hint),
+            onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, position = CardPosition.LAST,
+        )
+    }
+
+    pendingImport?.let { data ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text(stringResource(R.string.backup_confirm_title)) },
+            text = { Text(stringResource(R.string.backup_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    backupKv.replaceAll(data)
+                    pendingImport = null
+                    toast(R.string.backup_imported)
+                    (context as? ComponentActivity)?.finish()
+                }) { Text(stringResource(R.string.backup_confirm_ok)) }
+            },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.backup_cancel)) } },
+        )
     }
 
     if (showPicker) {

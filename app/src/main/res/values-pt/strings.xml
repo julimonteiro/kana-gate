@@ -163,4 +163,16 @@
     <string name="kumon_tip_long">O traço ー prolonga a vogal: segure o dobro do tempo (koo, hii).</string>
     <string name="kumon_tip_small_tsu">O ッ pequeno é uma pausa curta: segure a consoante seguinte (kop·pu).</string>
     <string name="kumon_next_unit_plain">Próxima: %1$s</string>
+    <string name="backup_export">Exportar progresso</string>
+    <string name="backup_export_hint">Salva um arquivo com seu progresso e configurações, para levar a outro celular.</string>
+    <string name="backup_import">Importar progresso</string>
+    <string name="backup_import_hint">Carrega um arquivo salvo por Exportar progresso.</string>
+    <string name="backup_exported">Progresso salvo.</string>
+    <string name="backup_failed">Não consegui salvar o arquivo.</string>
+    <string name="backup_invalid">Esse arquivo não é um backup do Kana Gate.</string>
+    <string name="backup_confirm_title">Substituir o progresso deste celular?</string>
+    <string name="backup_confirm_body">Tudo o que há aqui (progresso e configurações) será trocado pelo que está no arquivo. Não dá para desfazer.</string>
+    <string name="backup_confirm_ok">Substituir</string>
+    <string name="backup_cancel">Cancelar</string>
+    <string name="backup_imported">Progresso carregado.</string>
 </resources>
