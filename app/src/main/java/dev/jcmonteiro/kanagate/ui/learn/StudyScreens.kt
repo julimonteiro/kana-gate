@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -149,7 +150,8 @@ fun StudyApp(controller: StudyController, speak: ((String) -> Unit)?, onAgain: (
         AnimatedContent(
             targetState = state,
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            // A tela antiga some antes de a nova entrar: sobrepostas, as duas ficariam ilegíveis.
+            transitionSpec = { fadeIn(tween(210, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
             contentKey = ::screenKey,
             label = "study",
         ) { s ->
@@ -248,7 +250,7 @@ private fun TopBar(state: StudyState, onClose: () -> Unit, onStop: () -> Unit) {
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp).height(8.dp),
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 gapSize = 0.dp,
                 drawStopIndicator = {},
             )
@@ -460,6 +462,7 @@ private fun OptionTile(text: String, picked: Boolean, modifier: Modifier, onClic
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (picked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         modifier = modifier.semantics { role = Role.Button },
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -549,7 +552,7 @@ private fun WrongScreen(
                 modifier = Modifier.padding(bottom = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
             StudyBlock(MaterialTheme.colorScheme.primaryContainer) {
-                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.gate_right), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(
@@ -567,7 +570,7 @@ private fun WrongScreen(
                     }
                 }
             }
-            feedback.why?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)) }
+            feedback.why?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)) }
             feedback.contrast?.let {
                 Spacer(Modifier.height(8.dp))
                 ContrastBlock(it)
@@ -598,8 +601,8 @@ private fun WrongScreen(
 @Composable
 private fun ContrastBlock(contrast: Contrast) {
     StudyBlock(MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.padding(16.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ContrastKana(contrast.a, Modifier.weight(1f))
                 ContrastKana(contrast.b, Modifier.weight(1f))
             }
@@ -610,10 +613,16 @@ private fun ContrastBlock(contrast: Contrast) {
 
 @Composable
 private fun ContrastKana(kana: Kana, modifier: Modifier) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            FittedText(kana.char, Modifier.fillMaxWidth().height(88.dp))
-            Text(kana.romaji, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier,
+    ) {
+        // Letra e som na mesma linha: com o teclado aberto, a comparação inteira cabe na tela.
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FittedText(kana.char, Modifier.weight(1f).height(72.dp))
+            Text(kana.romaji, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(horizontal = 8.dp))
         }
     }
 }

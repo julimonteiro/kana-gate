@@ -48,9 +48,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -133,7 +138,7 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
             Text(
                 stringResource(R.string.home_title),
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
             IconButton(onClick = onSettings) {
                 Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
@@ -157,7 +162,7 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
         SettingCard(CardPosition.ONLY) { Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Text(
                 stringResource(R.string.home_mastered, overview.mastered, overview.perScript * 2),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             )
             Spacer(Modifier.height(12.dp))
             ScriptBar(stringResource(R.string.script_hiragana), overview.hiraganaMastered, overview.perScript)
@@ -174,6 +179,7 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
                         selected = script == s,
                         onClick = { script = s },
                         shape = SegmentedButtonDefaults.itemShape(i, scripts.size),
+                        colors = SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent),
                     ) { Text(stringResource(if (s == Script.HIRAGANA) R.string.script_hiragana else R.string.script_katakana)) }
                 }
             }
@@ -228,7 +234,7 @@ private fun ScriptBar(label: String, value: Int, total: Int) {
         LinearProgressIndicator(
             progress = { if (total == 0) 0f else value.toFloat() / total },
             modifier = Modifier.weight(1f).height(8.dp),
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             gapSize = 0.dp,
             drawStopIndicator = {},
         )
@@ -236,23 +242,43 @@ private fun ScriptBar(label: String, value: Int, total: Int) {
     }
 }
 
+/**
+ * Uma escala só, do fundo até a cor principal: quanto mais dominado, mais forte. Os pares "container" do papel de
+ * parede não têm ordem de intensidade (aqui, "Aprendendo" saía mais viva que "Dominado").
+ */
 @Composable
 private fun levelColors(level: Level): Pair<Color, Color> = with(MaterialTheme.colorScheme) {
-    when (level) {
-        Level.NEW -> surfaceContainerHigh to onSurfaceVariant
-        Level.LEARNING -> tertiaryContainer to onTertiaryContainer
-        Level.GOOD -> secondaryContainer to onSecondaryContainer
-        Level.MASTERED -> primary to onPrimary
+    val fill = when (level) {
+        Level.NEW -> 0f
+        Level.LEARNING -> 0.25f
+        Level.GOOD -> 0.6f
+        Level.MASTERED -> 1f
     }
+    val bg = lerp(surfaceContainerHighest, primary, fill)
+    val fg = when (level) {
+        Level.NEW -> onSurfaceVariant
+        Level.LEARNING -> onSurface
+        Level.GOOD -> if (bg.luminance() > 0.18f) Color.Black else Color.White
+        Level.MASTERED -> onPrimary
+    }
+    bg to fg
+}
+
+private fun levelName(level: Level): Int = when (level) {
+    Level.NEW -> R.string.level_new
+    Level.LEARNING -> R.string.level_learning
+    Level.GOOD -> R.string.level_good
+    Level.MASTERED -> R.string.level_mastered
 }
 
 @Composable
 private fun KanaTile(cell: Cell, level: Level) {
     val (bg, fg) = levelColors(level)
-    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = bg, modifier = Modifier.fillMaxWidth().aspectRatio(0.9f)) {
+    val state = stringResource(levelName(level))
+    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = bg, modifier = Modifier.fillMaxWidth().aspectRatio(0.9f).semantics(mergeDescendants = true) { stateDescription = state }) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(cell.kana.char, color = fg, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-            Text(cell.kana.romaji, color = fg.copy(alpha = 0.75f), fontSize = 11.sp)
+            Text(cell.kana.romaji, color = fg, fontSize = 11.sp)
         }
     }
 }
@@ -260,15 +286,11 @@ private fun KanaTile(cell: Cell, level: Level) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Legend() {
-    val items = listOf(
-        Level.NEW to R.string.level_new, Level.LEARNING to R.string.level_learning,
-        Level.GOOD to R.string.level_good, Level.MASTERED to R.string.level_mastered,
-    )
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        items.forEach { (level, label) ->
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Level.entries.forEach { level ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = MaterialTheme.shapes.extraSmall, color = levelColors(level).first, modifier = Modifier.size(14.dp)) {}
-                Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp))
+                Text(stringResource(levelName(level)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

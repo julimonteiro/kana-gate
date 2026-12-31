@@ -190,6 +190,7 @@ private fun SettingsScreen(
                         selected = settings.scriptMode == mode,
                         onClick = { update(settings.copy(scriptMode = mode)) },
                         shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                        colors = SegmentedButtonDefaults.colors(inactiveContainerColor = androidx.compose.ui.graphics.Color.Transparent),
                     ) {
                         Text(
                             stringResource(

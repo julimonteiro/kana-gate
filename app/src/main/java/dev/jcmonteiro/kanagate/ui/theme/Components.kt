@@ -1,6 +1,7 @@
 package dev.jcmonteiro.kanagate.ui.theme
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -21,6 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -30,7 +35,7 @@ fun LargeTitle(text: String, top: Dp = 56.dp) {
     Text(
         text,
         style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = top, bottom = 24.dp),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = top, bottom = 24.dp).semantics { heading() },
     )
 }
 
@@ -45,6 +50,7 @@ fun SectionHeader(text: String) {
             text,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { heading() },
         )
     }
 }
@@ -81,19 +87,20 @@ fun SettingCard(position: CardPosition = CardPosition.ONLY, content: @Composable
     )
 }
 
-/** Item de lista dentro de um cartão: título, subtítulo opcional e algo à direita. */
+/** Item de lista dentro de um cartão: título, subtítulo opcional e algo à direita (uma seta, se só abre outra tela). */
 @Composable
 fun SettingRow(
     title: String,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     position: CardPosition = CardPosition.ONLY,
-    trailing: (@Composable () -> Unit)? = null,
+    action: Modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    trailing: (@Composable () -> Unit)? = if (onClick != null) { { RowArrow() } } else null,
 ) = SettingCard(position) {
     Row(
         Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(action)
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -111,15 +118,21 @@ fun SettingRow(
 }
 
 @Composable
+private fun RowArrow() {
+    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** A linha inteira é a chave: um só alvo de toque e um só item para o leitor de tela. */
+@Composable
 fun SwitchRow(title: String, checked: Boolean, position: CardPosition = CardPosition.ONLY, onChange: (Boolean) -> Unit) {
     SettingRow(
         title,
-        onClick = { onChange(!checked) },
         position = position,
+        action = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
         trailing = {
             Switch(
                 checked = checked,
-                onCheckedChange = onChange,
+                onCheckedChange = null,
                 thumbContent = if (checked) {
                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(2.dp)) }
                 } else {
