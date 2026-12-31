@@ -24,6 +24,9 @@ object Grader {
         }
     }
 
+    /** Palavra digitada em romaji contra o romaji correto (trilho Kumon). */
+    fun gradeWord(correct: String, typed: String): Grade = word(correct, clean(typed))
+
     private fun choice(exercise: Exercise, index: Int): Grade {
         val picked = exercise.options.getOrNull(index) ?: return Grade.NotASyllable
         if (picked == exercise.correct) return Grade.Right

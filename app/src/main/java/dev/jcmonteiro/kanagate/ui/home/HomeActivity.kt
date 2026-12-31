@@ -84,6 +84,9 @@ import dev.jcmonteiro.kanagate.progress.Level
 import dev.jcmonteiro.kanagate.progress.ProgressTables
 import dev.jcmonteiro.kanagate.ui.learn.LearnActivity
 import dev.jcmonteiro.kanagate.learn.LearnRuntime
+import dev.jcmonteiro.kanagate.kumon.KumonLang
+import dev.jcmonteiro.kanagate.kumon.KumonRuntime
+import dev.jcmonteiro.kanagate.ui.kumon.KumonActivity
 import dev.jcmonteiro.kanagate.ui.learn.GoalCard
 import dev.jcmonteiro.kanagate.ui.learn.learnRepository
 import dev.jcmonteiro.kanagate.ui.settings.SettingsActivity
@@ -165,6 +168,12 @@ private fun HomeScreen(progress: JsonProgressStore, settings: SettingsStore, cou
                 onClick = { context.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS)) },
             )
         }
+
+        val kumon = KumonRuntime.progress(context)
+        val kumonOverview = remember(version) { kumon.overview() }
+        val kumonSeeded = remember(version) { kumon.seeded() }
+        val kumonLang = if (stringResource(R.string.content_lang) == "pt") KumonLang.PT else KumonLang.EN
+        KumonCard(kumonOverview, kumonLang, kumonSeeded, onStudy = { context.startActivity(KumonActivity.intent(context)) })
 
         if (overview.onboarded) {
             StudyCard(overview, preview, onStudy = { study(SessionType.COURSE) }, onFree = { study(SessionType.FREE) })

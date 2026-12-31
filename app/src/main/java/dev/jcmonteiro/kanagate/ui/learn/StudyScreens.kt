@@ -269,7 +269,7 @@ private fun TopBar(state: StudyState, onClose: () -> Unit, onStop: () -> Unit) {
 // ---- Estrutura das telas
 
 @Composable
-private fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+internal fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 @Composable
 internal fun StudyBlock(container: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -305,7 +305,7 @@ internal fun ContentWithActions(content: @Composable () -> Unit, actions: @Compo
  * A árvore é a mesma nos dois casos, para o campo não perder o foco quando o teclado abre.
  */
 @Composable
-private fun PromptWithControls(prompt: @Composable () -> Unit, controls: @Composable () -> Unit) {
+internal fun PromptWithControls(prompt: @Composable () -> Unit, controls: @Composable () -> Unit) {
     if (isLandscape()) {
         Row(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(Modifier.weight(1f).fillMaxHeight()) { prompt() }
@@ -337,7 +337,7 @@ private val MIN_PROMPT = 160.dp
 
 /** Letra grande que cabe no espaço, seja qual for a fonte do sistema (o tamanho já é muito maior que o do texto). */
 @Composable
-private fun FittedText(text: String, modifier: Modifier = Modifier) {
+internal fun FittedText(text: String, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val size: Dp = minOf(maxHeight / 1.3f, maxWidth * 0.9f / text.length.coerceAtLeast(1), 128.dp).coerceAtLeast(16.dp)
         val sp = with(LocalDensity.current) { size.toSp() }
@@ -483,7 +483,7 @@ private fun ChoiceScreen(
 }
 
 @Composable
-private fun OptionTile(text: String, picked: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun OptionTile(text: String, picked: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val color by animateColorAsState(
         if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
         tween(180), label = "tile",
@@ -538,7 +538,7 @@ private fun TypingScreen(
 
 /** Campo já focado, sem autocorreção nem maiúscula; Enter confirma sem fechar o teclado. */
 @Composable
-private fun RomajiField(text: String, label: String, error: String?, onText: (String) -> Unit, onSubmit: () -> Unit) {
+internal fun RomajiField(text: String, label: String, error: String?, onText: (String) -> Unit, onSubmit: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     OutlinedTextField(

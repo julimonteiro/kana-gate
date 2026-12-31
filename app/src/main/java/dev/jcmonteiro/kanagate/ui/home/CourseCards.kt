@@ -101,3 +101,42 @@ private fun KanaPreview(kana: List<Kana>, isNew: Boolean, color: Color) {
         }
     }
 }
+
+/** O foco do app: o trilho Kumon (palavras na ordem das folhas), com o que há para estudar agora. */
+@Composable
+fun KumonCard(overview: dev.jcmonteiro.kanagate.kumon.KumonOverview, lang: dev.jcmonteiro.kanagate.kumon.KumonLang, seeded: Boolean, onStudy: () -> Unit) {
+    val on = MaterialTheme.colorScheme.onPrimaryContainer
+    val unit = overview.nextUnit
+    val parts = listOfNotNull(
+        overview.due.takeIf { it > 0 }?.let { stringResource(R.string.kumon_due, it) },
+        overview.fresh.takeIf { it > 0 }?.let { stringResource(R.string.kumon_new, it) },
+    )
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text(stringResource(R.string.kumon_title), style = MaterialTheme.typography.titleMedium, color = on)
+            Text(
+                if (parts.isNotEmpty()) parts.joinToString(" + ") else stringResource(R.string.kumon_done_today),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = on,
+            )
+            Text(
+                stringResource(R.string.kumon_progress, overview.seen, overview.total, overview.mastered),
+                style = MaterialTheme.typography.bodyMedium, color = on,
+            )
+            if (unit != null) {
+                Text(stringResource(R.string.kumon_next_unit, unit.title(lang), unit.sheets), style = MaterialTheme.typography.bodyMedium, color = on)
+                if (!unit.fromKumon) Text(stringResource(R.string.kumon_suggested), style = MaterialTheme.typography.bodySmall, color = on)
+            } else {
+                Text(stringResource(R.string.kumon_all_seen), style = MaterialTheme.typography.bodyMedium, color = on)
+            }
+            if (!seeded) Text(stringResource(R.string.kumon_seeded), style = MaterialTheme.typography.bodySmall, color = on, modifier = Modifier.padding(top = 4.dp))
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.kumon_study), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
