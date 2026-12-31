@@ -1,6 +1,7 @@
 package dev.jcmonteiro.kanagate.learn.session
 
 import dev.jcmonteiro.kanagate.content.Kana
+import dev.jcmonteiro.kanagate.learn.Lots
 import dev.jcmonteiro.kanagate.content.KanaData
 import dev.jcmonteiro.kanagate.content.Script
 import dev.jcmonteiro.kanagate.content.Word
@@ -47,22 +48,13 @@ class ExerciseFactory(private val random: Random) {
     }
 }
 
-/**
- * Ids ("h:あ", "k:ア") sobre [KanaData]. Provisório: na integração, [all], [idOf] e [lots] viram `Lots`.
- */
+/** Ids ("h:あ", "k:ア") e ordem dos lotes vêm de [Lots]; o resto é regra de exercício. */
 internal object SessionKana {
-    fun idOf(kana: Kana): String = (if (kana.script == Script.HIRAGANA) "h:" else "k:") + kana.char
+    fun idOf(kana: Kana): String = Lots.idOf(kana)
 
-    val all: Map<String, Kana> = (KanaData.hiragana + KanaData.katakana).associateBy(::idOf)
+    val all: Map<String, Kana> = Lots.all.flatMap { it.kanaIds }.associateWith { Lots.kana(it)!! }
 
-    /** Ordem da seção 4 do design. */
-    val lots: List<List<String>> =
-        lots("h:", "あいうえお かきくけこ さしすせそ たちつてと なにぬねの はひふへほ まみむめも やゆよ らりるれろ わをん") +
-            lots("h:", "がぎぐげご ざじずぜぞ だぢづでど ばびぶべぼ ぱぴぷぺぽ") +
-            lots("k:", "アイウエオ カキクケコ サスセ タチテト ナニヌネノ ハヒフヘホ マミムメモ ヤユヨ ラリルレロ ワヲシン ツソ") +
-            lots("k:", "ガギグゲゴ ザジズゼゾ ダヂヅデド バビブベボ パピプペポ")
-
-    private fun lots(prefix: String, rows: String) = rows.split(" ").map { row -> row.map { prefix + it } }
+    val lots: List<List<String>> = Lots.all.map { it.kanaIds }
 
     /** Palavra de uma referência "w:ねこ". */
     fun word(ref: String): Word = KanaData.words.first { "w:" + it.text == ref }

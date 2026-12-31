@@ -6,16 +6,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import dev.jcmonteiro.kanagate.R
+import dev.jcmonteiro.kanagate.content.Lang
+import dev.jcmonteiro.kanagate.gate.GateRuntime
 import dev.jcmonteiro.kanagate.learn.LearnRepository
+import dev.jcmonteiro.kanagate.learn.LearnRuntime
+import dev.jcmonteiro.kanagate.learn.session.PlacementSession
+import dev.jcmonteiro.kanagate.learn.session.StudySession
+import java.util.Locale
 import dev.jcmonteiro.kanagate.learn.SessionType
 import dev.jcmonteiro.kanagate.learn.StudyController
 
-/**
- * Único acesso da interface ao curso (Início, Configurações e sessão).
- * TROCAR NA INTEGRAÇÃO: `LearnRuntime.init(context); return LearnRuntime.repository`.
- */
-@Suppress("UNUSED_PARAMETER")
-internal fun learnRepository(context: Context): LearnRepository = FakeLearnRepository
+/** Único acesso da interface ao curso (Início, Configurações e sessão). */
+internal fun learnRepository(context: Context): LearnRepository {
+    GateRuntime.init(context)
+    LearnRuntime.init(context)
+    return LearnRuntime.repository
+}
 
 /** Guarda a sessão e a voz: girar a tela não recomeça nada. */
 class StudyViewModel(app: Application) : AndroidViewModel(app) {
@@ -47,11 +54,14 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         controller(type, canListen = speak != null)
     }
 
-    /**
-     * TROCAR NA INTEGRAÇÃO: com `mode` das configurações e `Lang.of(...)` de `R.string.content_lang`, criar
-     * PlacementSession(repository, mode, lang) em PLACEMENT, senão StudySession(repository, type, mode, lang, canListen).
-     */
-    private fun create(type: SessionType, canListen: Boolean): StudyController = FakeStudyController(type, canListen)
+    private fun create(type: SessionType, canListen: Boolean): StudyController {
+        val app = getApplication<Application>()
+        val repository = learnRepository(app)
+        val mode = GateRuntime.settingsStore.load().scriptMode
+        val lang = Lang.of(Locale(app.getString(R.string.content_lang)))
+        return if (type == SessionType.PLACEMENT) PlacementSession(repository, mode, lang)
+        else StudySession(repository, type, mode, lang, canListen)
+    }
 
     override fun onCleared() {
         speaker?.shutdown()
