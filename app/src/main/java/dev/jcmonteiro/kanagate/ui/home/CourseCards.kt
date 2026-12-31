@@ -127,7 +127,7 @@ fun KumonCard(overview: dev.jcmonteiro.kanagate.kumon.KumonOverview, lang: dev.j
                 style = MaterialTheme.typography.bodyMedium, color = on,
             )
             if (unit != null) {
-                Text(stringResource(R.string.kumon_next_unit, unit.title(lang), unit.sheets), style = MaterialTheme.typography.bodyMedium, color = on)
+                Text(if (unit.fromKumon) stringResource(R.string.kumon_next_unit, unit.title(lang), unit.sheets) else stringResource(R.string.kumon_next_unit_plain, unit.title(lang)), style = MaterialTheme.typography.bodyMedium, color = on)
                 if (!unit.fromKumon) Text(stringResource(R.string.kumon_suggested), style = MaterialTheme.typography.bodySmall, color = on)
             } else {
                 Text(stringResource(R.string.kumon_all_seen), style = MaterialTheme.typography.bodyMedium, color = on)
