@@ -89,7 +89,8 @@ class Scheduler(private val clock: Clock, private val config: LearnConfig = Lear
             due = due.sortedBy { it.dueAt }.map { it.id },
             fresh = fresh(state, mode, lots, inMode, due.size),
             confusion = worstPair(state, inMode.map { it.id }.toSet()),
-            nextDueAt = waiting.minOfOrNull { it.dueAt },
+            // Com revisões já vencidas a próxima é agora; senão, a mais próxima que ainda espera.
+            nextDueAt = if (due.isNotEmpty()) clock.millis() else waiting.minOfOrNull { it.dueAt },
         )
     }
 

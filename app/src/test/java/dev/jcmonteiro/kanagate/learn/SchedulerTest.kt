@@ -132,7 +132,12 @@ class SchedulerTest {
         assertEquals(listOf("k:ア", "h:い", "h:あ"), scheduler.plan(s, ScriptMode.MIX).due)
         val hira = scheduler.plan(s, ScriptMode.HIRAGANA)
         assertEquals(listOf("h:い", "h:あ"), hira.due)
-        assertEquals(later, hira.nextDueAt)
+        assertTrue("com revisões vencidas, a próxima é agora", hira.nextDueAt!! <= clock.millis())
+    }
+
+    @Test fun nextDueIsTheFutureOneOnlyWhenNothingIsDue() {
+        val s = stateOf(kana("h:あ", dueAt = later), kana("h:い", dueAt = later + 5_000))
+        assertEquals(later, scheduler.plan(s, ScriptMode.MIX).nextDueAt)
     }
 
     @Test fun newLotConditions() {
@@ -193,7 +198,7 @@ class SchedulerTest {
         clock.set("2025-01-01T12:00")
         assertTrue(scheduler.isDue(s.kana.getValue(a)))
         assertTrue(scheduler.isDue(s.kana.getValue("h:い")))
-        assertNull(scheduler.plan(s, ScriptMode.MIX).nextDueAt)
+        assertEquals(clock.millis(), scheduler.plan(s, ScriptMode.MIX).nextDueAt)
         assertEquals(3, scheduler.apply(s, typed(true)).box())
         assertEquals(1, scheduler.introduce(s, "h:う", IntroSource.LESSON).newCount)
     }
@@ -250,7 +255,7 @@ class SchedulerTest {
         assertEquals(listOf(26, 25, 1, 71), listOf(o.mastered, o.hiraganaMastered, o.katakanaMastered, o.perScript))
         assertEquals(20, o.reviews)
         assertEquals(0, o.fresh)
-        assertEquals(later, o.nextDueAt)
+        assertEquals(clock.millis(), o.nextDueAt) // há revisões vencidas: a próxima é agora
         assertTrue(o.hasLegacy)
         assertEquals(142, o.mastery.size)
         assertEquals(Mastery.NEW, o.mastery["k:イ"])
